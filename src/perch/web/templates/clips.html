@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_badges.html" import upload_badge, species_label %}
+{% block title %}Clips{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% if day %}{{ day.strftime('%A, %B %-d') }}{% else %}All clips{% endif %}</h1>
+    <p class="muted">{{ total }} clip{{ '' if total == 1 else 's' }}</p>
+  </div>
+  <form class="day-picker" method="get" action="/">
+    <a class="btn btn-quiet" href="/?day={{ prev_day.isoformat() }}" aria-label="Previous day">‹</a>
+    <input type="date" name="day" value="{{ day.isoformat() if day else '' }}" max="{{ today.isoformat() }}" onchange="this.form.submit()">
+    {% if next_day %}<a class="btn btn-quiet" href="/?day={{ next_day.isoformat() }}" aria-label="Next day">›</a>{% endif %}
+    {% if day %}<a class="btn btn-quiet" href="/">All</a>{% endif %}
+  </form>
+</div>
+
+<a id="new-clips" class="new-clips" href="/" hidden>New clips — show them</a>
+
+{% if clips %}
+<div class="grid">
+  {% for c in clips %}
+  <a class="card" href="/clips/{{ c.name }}">
+    <div class="thumb">
+      <img loading="lazy" src="/media/{{ c.name }}/thumb.jpg" alt="" onerror="this.remove()">
+      <span class="thumb-duration">{{ c.duration_s|duration }}</span>
+    </div>
+    <div class="card-body">
+      <div class="card-title">{{ species_label(c) }}</div>
+      <div class="card-meta">{{ fmt_time(c.started_at, '%b %-d · %-I:%M:%S %p') }}</div>
+      <div class="badges">{{ upload_badge(c) }}{% if c.local_deleted_at %}<span class="badge">In Spaces only</span>{% endif %}</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% if pages > 1 %}
+<nav class="pager">
+  {% set day_q = '&day=' ~ day.isoformat() if day else '' %}
+  {% if page > 1 %}<a class="btn btn-quiet" href="/?page={{ page - 1 }}{{ day_q }}">Newer</a>{% endif %}
+  <span class="muted">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a class="btn btn-quiet" href="/?page={{ page + 1 }}{{ day_q }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty">
+  <p><strong>No clips {% if day %}on this day{% else %}yet{% endif %}.</strong></p>
+  <p class="muted">Clips appear here when the camera sees a bird.{% if sim %} Use <em>Send a bird</em> to make one now; it shows up about 10 seconds later.{% endif %}</p>
+</div>
+{% endif %}
+
+{% if page == 1 and not day %}
+<script>
+  // Offer a refresh when a newer clip arrives, without interrupting the page.
+  (function () {
+    const first = {{ (clips[0].name if clips else none)|tojson }};
+    const link = document.getElementById("new-clips");
+    setInterval(async () => {
+      try {
+        const res = await fetch("/api/latest", { headers: { Accept: "application/json" } });
+        const data = await res.json();
+        if (data.name && data.name !== first) link.hidden = false;
+      } catch (e) { /* offline or logged out; try again later */ }
+    }, 5000);
+  })();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block main_class %}login-page{% endblock %}
+{% block content %}
+<form class="login-card" method="post" action="/login">
+  <div class="login-brand"><img src="/static/favicon.svg" alt="" width="40" height="40"><h1>Perch</h1></div>
+  {% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endif %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <label>Username
+    <input name="username" autocomplete="username" value="{{ username or '' }}" required autofocus>
+  </label>
+  <label>Password
+    <input name="password" type="password" autocomplete="current-password" required>
+  </label>
+  <button class="btn btn-primary btn-block" type="submit">Log in</button>
+</form>
+{% endblock %}

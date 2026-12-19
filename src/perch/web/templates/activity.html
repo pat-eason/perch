@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Activity{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Activity</h1>
+    <p class="muted">Visits in the last {{ days }} days</p>
+  </div>
+  <nav class="segmented">
+    {% for n in (7, 14, 30, 90) %}<a href="/activity?days={{ n }}" {% if n == days %}aria-current="page"{% endif %}>{{ n }} days</a>{% endfor %}
+  </nav>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-value">{{ total }}</div><div class="stat-label">Visits</div></div>
+  <div class="stat"><div class="stat-value">{{ '%.1f'|format(total / days) }}</div><div class="stat-label">Per day</div></div>
+  <div class="stat"><div class="stat-value">{% if busiest_hour is not none %}{{ ((busiest_hour + 11) % 12) + 1 }} {{ 'am' if busiest_hour < 12 else 'pm' }}{% else %}—{% endif %}</div><div class="stat-label">Busiest hour</div></div>
+  <div class="stat"><div class="stat-value">{{ species|length }}</div><div class="stat-label">Species seen</div></div>
+</div>
+
+<section class="panel">
+  <h2>Visits per day</h2>
+  {% if total %}
+  <div class="bars bars-days" role="img" aria-label="Visits per day">
+    {% for d, n in per_day %}
+    <a class="bar-col" href="/?day={{ d.isoformat() }}" title="{{ d.strftime('%a %b %-d') }}: {{ n }} visit{{ '' if n == 1 else 's' }}">
+      <span class="bar-value">{{ n if n else '' }}</span>
+      <span class="bar" style="height: {{ (n / max_day * 100) if max_day else 0 }}%"></span>
+      <span class="bar-label">{{ d.strftime('%-d') }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}<p class="muted">No visits in this period.</p>{% endif %}
+</section>
+
+<section class="panel">
+  <h2>Time of day</h2>
+  {% if total %}
+  <div class="bars bars-hours" role="img" aria-label="Visits by hour of day">
+    {% for n in per_hour %}
+    <div class="bar-col" title="{{ ((loop.index0 + 11) % 12) + 1 }} {{ 'am' if loop.index0 < 12 else 'pm' }}: {{ n }}">
+      <span class="bar" style="height: {{ (n / max_hour * 100) if max_hour else 0 }}%"></span>
+      <span class="bar-label">{% if loop.index0 % 3 == 0 %}{{ ((loop.index0 + 11) % 12) + 1 }}{{ 'a' if loop.index0 < 12 else 'p' }}{% endif %}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}<p class="muted">No visits in this period.</p>{% endif %}
+</section>
+
+<section class="panel">
+  <h2>Species</h2>
+  {% if species %}
+  <table class="table">
+    <tbody>
+    {% for name, n in species %}
+      <tr><td>{{ name }}</td><td class="num">{{ n }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No species identified yet. Species ID is a later milestone; visits are still counted above.</p>
+  {% endif %}
+</section>
+{% endblock %}

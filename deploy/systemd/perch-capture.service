@@ -1,0 +1,17 @@
+[Unit]
+Description=Perch capture (camera, motion detection, clips)
+After=local-fs.target
+
+[Service]
+User=perch
+Group=perch
+SupplementaryGroups=video
+Environment=PERCH_DATA_DIR=/var/lib/perch
+ExecStart=/opt/perch/.venv/bin/perch capture --camera pi
+Restart=on-failure
+RestartSec=5
+# Give an open clip time to finish and save on shutdown.
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

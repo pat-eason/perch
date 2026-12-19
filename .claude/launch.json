@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "perch-sim",
+      "runtimeExecutable": ".venv/bin/perch",
+      "runtimeArgs": ["sim", "--fresh", "--bird-interval", "20"],
+      "port": 8080
+    }
+  ]
+}

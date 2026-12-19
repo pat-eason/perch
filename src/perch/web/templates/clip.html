@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_badges.html" import upload_badge, species_label %}
+{% block title %}{{ clip.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="crumbs"><a href="/">Clips</a> / <a href="/?day={{ fmt_time(clip.started_at, '%Y-%m-%d') }}">{{ fmt_time(clip.started_at, '%b %-d') }}</a></p>
+    <h1>{{ species_label(clip) }}</h1>
+    <p class="muted">{{ fmt_time(clip.started_at) }} · {{ clip.duration_s|duration }}</p>
+  </div>
+  <div class="head-actions">
+    {% if newer %}<a class="btn btn-quiet" href="/clips/{{ newer }}">‹ Newer</a>{% endif %}
+    {% if older %}<a class="btn btn-quiet" href="/clips/{{ older }}">Older ›</a>{% endif %}
+  </div>
+</div>
+
+{% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endif %}
+
+<div class="clip-layout">
+  <div class="player">
+    <video controls playsinline preload="metadata" poster="/media/{{ clip.name }}/thumb.jpg" src="/media/{{ clip.name }}/clip.mp4"></video>
+  </div>
+  <aside class="panel">
+    <h2>Details</h2>
+    <dl class="details">
+      <dt>Name</dt><dd><code>{{ clip.name }}</code></dd>
+      <dt>Started</dt><dd>{{ fmt_time(clip.started_at) }}</dd>
+      <dt>Ended</dt><dd>{{ fmt_time(clip.ended_at) }}</dd>
+      <dt>Length</dt><dd>{{ clip.duration_s|duration }}</dd>
+      <dt>Size</dt><dd>{{ clip.size_bytes|filesize }}</dd>
+      <dt>Motion</dt><dd>{{ '%.1f'|format(clip.motion_score * 100) }}% of the frame at peak</dd>
+      <dt>Clock</dt><dd>{% if clip.time_synced is none %}Not checked{% elif clip.time_synced %}Synced{% else %}<span class="badge badge-bad">Not synced</span>{% endif %}</dd>
+      <dt>Upload</dt><dd>{{ upload_badge(clip) }}{% if clip.uploaded_at %} {{ fmt_time(clip.uploaded_at, '%b %-d, %-I:%M %p') }}{% endif %}</dd>
+      {% if clip.upload_error and clip.upload_status != 'uploaded' %}<dt>Last error</dt><dd class="small">{{ clip.upload_error }}</dd>{% endif %}
+      {% if clip.remote_prefix %}<dt>In Spaces</dt><dd><code class="small">{{ clip.remote_prefix }}</code></dd>{% endif %}
+      <dt>On device</dt><dd>{{ 'Yes' if local else 'No (removed by retention)' }}</dd>
+      {% if meta and meta.camera %}<dt>Camera</dt><dd>{{ meta.camera.backend }}{% if meta.camera.width %}, {{ meta.camera.width }}×{{ meta.camera.height }}{% endif %}</dd>{% endif %}
+    </dl>
+    <div class="panel-actions">
+      <a class="btn" href="/media/{{ clip.name }}/clip.mp4?download=1">Download</a>
+      <form method="post" action="/clips/{{ clip.name }}/delete"
+            onsubmit="return confirm('Delete this clip{{ ' from the device and from Spaces' if clip.remote_prefix else '' }}? This can\'t be undone.');">
+        <button class="btn btn-danger" type="submit">Delete</button>
+      </form>
+    </div>
+  </aside>
+</div>
+{% endblock %}

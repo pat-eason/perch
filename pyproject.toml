@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "perch"
+version = "0.1.0"
+description = "DIY smart bird-feeder camera for Raspberry Pi"
+readme = "README.md"
+requires-python = ">=3.11"
+# On the Pi, numpy, av and pillow come from apt (python3-picamera2 pulls them in);
+# create the venv with --system-site-packages so pip reuses them.
+dependencies = [
+    "numpy>=1.24",
+    "av>=10",
+    "pillow>=9",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",
+    "boto3>=1.34",
+]
+
+[project.optional-dependencies]
+# Local simulation: an in-process S3 server stands in for DigitalOcean Spaces.
+sim = ["moto[server]>=5"]
+dev = ["pytest>=8", "httpx>=0.27", "moto[server]>=5"]
+
+[project.scripts]
+perch = "perch.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+perch = ["web/templates/*.html", "web/static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

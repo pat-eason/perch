@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ status }}{% endblock %}
+{% block main_class %}login-page{% endblock %}
+{% block content %}
+<div class="login-card">
+  <h1>{{ 'Not found' if status == 404 else 'Something went wrong' }}</h1>
+  <p class="muted">{{ detail }}</p>
+  <a class="btn btn-primary" href="/">Back to clips</a>
+</div>
+{% endblock %}

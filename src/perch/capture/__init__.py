@@ -1,0 +1,1 @@
+"""Motion-triggered clip capture."""

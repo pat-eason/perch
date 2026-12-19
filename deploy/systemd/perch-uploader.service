@@ -1,0 +1,16 @@
+[Unit]
+Description=Perch uploader (DigitalOcean Spaces, local retention)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=perch
+Group=perch
+Environment=PERCH_DATA_DIR=/var/lib/perch
+ExecStart=/opt/perch/.venv/bin/perch uploader
+Nice=10
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

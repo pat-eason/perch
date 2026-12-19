@@ -1,0 +1,9 @@
+{% macro upload_badge(c) -%}
+{% if c.upload_status == 'uploaded' %}<span class="badge badge-ok">Uploaded</span>
+{% elif c.upload_attempts > 0 %}<span class="badge badge-bad" title="{{ c.upload_error or '' }}">Upload retrying</span>
+{% else %}<span class="badge badge-wait">Upload pending</span>{% endif %}
+{%- endmacro %}
+
+{% macro species_label(c) -%}
+{% if c.top_species %}{{ c.top_species }}{% elif c.id_status == 'pending' %}Not identified yet{% else %}Unidentified{% endif %}
+{%- endmacro %}
