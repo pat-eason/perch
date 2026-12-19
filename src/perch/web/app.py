@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import socket
 import sqlite3
 import time
 from collections import Counter
@@ -12,7 +13,8 @@ from contextlib import closing
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Callable, Iterator, Protocol
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, urlparse, urlsplit
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
@@ -23,7 +25,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .. import __version__, spaces, system
 from ..clips import CLIP_FILES, CONTENT_TYPES, META_FILE, Storage, count_clips, delete_clip, get_clip, is_valid_name, list_clips
 from ..db import connect, db_path
-from ..settings import Settings, load_settings
+from ..network import NetworkService
+from ..settings import Settings, load_settings, save_settings
 from .auth import (
     DEFAULT_PASSWORD,
     MIN_PASSWORD_LENGTH,
@@ -49,7 +52,7 @@ _DUMMY_HASH = hash_password("not-a-real-password")
 
 
 class SimControls(Protocol):
-    """What the simulator exposes to the dashboard."""
+    """What the simulator exposes to the dashboard. It may also have `wifi`, a SimWifi."""
 
     endpoint: str
     bucket: str
@@ -86,6 +89,17 @@ def fmt_bytes(n: float | None) -> str:
     return f"{n:.1f} TB"
 
 
+def request_host(request: Request) -> str:
+    """The host name a request was sent to, without the port."""
+    return (urlsplit("//" + request.headers.get("host", "")).hostname or "").lower()
+
+
+def valid_wifi_password(password: str) -> bool:
+    if len(password) == 64:
+        return all(c in "0123456789abcdefABCDEF" for c in password)
+    return 8 <= len(password) <= 63
+
+
 def safe_next(target: str | None) -> str:
     """Only allow redirects to paths on this site."""
     if not target or not target.startswith("/") or target.startswith("//") or "\\" in target:
@@ -97,6 +111,7 @@ def create_app(
     data_dir: Path,
     *,
     sim: SimControls | None = None,
+    network: NetworkService | None = None,
     client_factory: Callable[[Settings], Any] = spaces.make_client,
 ) -> FastAPI:
     data_dir = Path(data_dir)
@@ -114,6 +129,7 @@ def create_app(
     app = FastAPI(title="Perch", docs_url=None, redoc_url=None, openapi_url=None)
     app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
     app.state.sim = sim
+    app.state.network = network
 
     # -- plumbing --------------------------------------------------------------
 
@@ -156,6 +172,7 @@ def create_app(
             {
                 "user": user,
                 "sim": app.state.sim,
+                "net": network.status() if network else None,
                 "settings": settings,
                 "fmt_time": fmt_time,
                 "version": __version__,
@@ -197,6 +214,27 @@ def create_app(
             {"user": None, "sim": None, "status": exc.status_code, "detail": exc.detail, "version": __version__},
             status_code=exc.status_code,
         )
+
+    def own_hosts() -> set[str]:
+        """Names this device answers to. Requests for anything else are captive-portal checks."""
+        names = {"localhost", "127.0.0.1", "::1"}
+        if network:
+            names.add((urlsplit("//" + network.backend.portal_address).hostname or "").lower())
+        for name in {socket.gethostname().split(".")[0], network.settings.device_id if network else ""} - {""}:
+            names |= {name.lower(), f"{name.lower()}.local"}
+        return names
+
+    @app.middleware("http")
+    async def captive_portal(request: Request, call_next):
+        # In setup mode, phones on the hotspot check for internet by fetching pages such as
+        # http://captive.apple.com/hotspot-detect.html. DNS sends every name here; sending
+        # those requests on to the Wi-Fi page makes the phone open it by itself.
+        net = app.state.network
+        if net is not None and net.in_setup and request.client and net.backend.is_hotspot_client(request.client.host):
+            net.touch()
+            if request_host(request) not in own_hosts():
+                return RedirectResponse(f"http://{net.backend.portal_address}/wifi", status_code=302)
+        return await call_next(request)
 
     @app.middleware("http")
     async def same_origin_posts(request: Request, call_next):
@@ -505,6 +543,144 @@ def create_app(
         set_session(response, request, user)
         return response
 
+    # -- Wi-Fi ----------------------------------------------------------------------
+
+    def require_network() -> NetworkService:
+        if app.state.network is None:
+            raise HTTPException(404, "Perch isn't managing Wi-Fi here. The dashboard on the Pi does that.")
+        return app.state.network
+
+    def wifi_view(
+        request: Request,
+        conn: sqlite3.Connection,
+        user: sqlite3.Row,
+        *,
+        status: int = 200,
+        error: str | None = None,
+        form: dict[str, str] | None = None,
+    ) -> Response:
+        net = app.state.network
+        settings = load_settings(conn)
+        saved = net.saved() if net else []
+        return render(
+            request,
+            "wifi.html",
+            user=user,
+            settings=settings,
+            status=status,
+            nav="wifi",
+            saved=saved,
+            saved_ssids={n.ssid for n in saved},
+            device_wifi=None if net else system.wifi(),
+            dashboard_url=net.backend.dashboard_url() if net else None,
+            error=error,
+            form=form or {},
+            sim_wifi=getattr(app.state.sim, "wifi", None),
+            now=time.time(),
+        )
+
+    @app.get("/wifi", response_class=HTMLResponse)
+    def wifi_page(
+        request: Request, user: sqlite3.Row = Depends(current_user), conn: sqlite3.Connection = Depends(get_conn)
+    ) -> Response:
+        return wifi_view(request, conn, user)
+
+    @app.get("/api/wifi")
+    def wifi_api(user: sqlite3.Row = Depends(current_user)) -> dict[str, Any]:
+        net = require_network().status()
+        return {
+            "mode": net.mode,
+            "ssid": net.ssid,
+            "ip": net.ip,
+            "joining": net.joining_ssid,
+            "last_error": net.last_error,
+        }
+
+    @app.post("/wifi/join")
+    def wifi_join(
+        request: Request,
+        ssid: str = Form(""),
+        other_ssid: str = Form(""),
+        password: str = Form(""),
+        timezone: str = Form(""),
+        client_time_ms: str = Form(""),
+        user: sqlite3.Row = Depends(current_user),
+        conn: sqlite3.Connection = Depends(get_conn),
+    ) -> Response:
+        net = require_network()
+        known = {n.ssid: n for n in net.status().networks}
+        name = (other_ssid if ssid == "__other__" else ssid).strip()
+        timezone = timezone.strip()
+        form = {"ssid": ssid, "other_ssid": other_ssid, "timezone": timezone}
+        error = None
+        if not name:
+            error = "Pick a network, or type its name under Other network."
+        elif len(name.encode()) > 32:
+            error = "Wi-Fi network names are at most 32 bytes."
+        elif password and not valid_wifi_password(password):
+            error = "Wi-Fi passwords are 8 to 63 characters."
+        elif not password and name in known and not known[name].is_open:
+            error = f"{name} needs a password."
+        elif timezone:
+            try:
+                ZoneInfo(timezone)
+            except (ZoneInfoNotFoundError, ValueError):
+                error = f"Unknown time zone: {timezone}. Time zones look like America/Chicago."
+        if error:
+            return wifi_view(request, conn, user, status=400, error=error, form=form)
+
+        settings = load_settings(conn)
+        if timezone and timezone != settings.timezone:
+            save_settings(conn, {"timezone": timezone})
+        try:
+            net.set_clock_from_client(float(client_time_ms) / 1000)
+        except ValueError:
+            pass
+        from_setup = net.in_setup
+        net.request_join(name, password, hidden=name not in known)
+        return render(
+            request,
+            "wifi_switching.html",
+            user=user,
+            settings=load_settings(conn),
+            nav="wifi",
+            kind="join",
+            ssid=name,
+            from_setup=from_setup,
+            dashboard_url=net.backend.dashboard_url(),
+        )
+
+    @app.post("/wifi/scan")
+    def wifi_scan(user: sqlite3.Row = Depends(current_user)) -> Response:
+        require_network().rescan()
+        return RedirectResponse("/wifi", status_code=303)
+
+    @app.post("/wifi/setup")
+    def wifi_setup(
+        request: Request, user: sqlite3.Row = Depends(current_user), conn: sqlite3.Connection = Depends(get_conn)
+    ) -> Response:
+        net = require_network()
+        net.request_setup("Started from the dashboard", handoff=True)
+        return render(
+            request,
+            "wifi_switching.html",
+            user=user,
+            settings=load_settings(conn),
+            nav="wifi",
+            kind="setup",
+            portal=net.backend.portal_address,
+        )
+
+    @app.post("/wifi/setup/stop")
+    def wifi_setup_stop(user: sqlite3.Row = Depends(current_user)) -> Response:
+        require_network().request_leave_setup()
+        return RedirectResponse("/wifi", status_code=303)
+
+    @app.post("/wifi/forget")
+    def wifi_forget(ssid: str = Form(""), user: sqlite3.Row = Depends(current_user)) -> Response:
+        require_network().request_forget(ssid)
+        return RedirectResponse("/wifi", status_code=303)
+
     # -- simulator ------------------------------------------------------------------
 
     @app.post("/sim/bird")
@@ -515,5 +691,25 @@ def create_app(
         referer = urlparse(request.headers.get("referer", ""))
         back = referer.path if referer.netloc == request.headers.get("host") else "/"
         return RedirectResponse(safe_next(back), status_code=303)
+
+    def sim_wifi() -> Any:
+        wifi = getattr(app.state.sim, "wifi", None)
+        if wifi is None:
+            raise HTTPException(404, "The simulator isn't simulating Wi-Fi.")
+        return wifi
+
+    @app.post("/sim/wifi/router")
+    def sim_router(ssid: str = Form(""), up: str = Form(""), user: sqlite3.Row = Depends(current_user)) -> Response:
+        try:
+            sim_wifi().set_router(ssid, up == "1")
+        except KeyError:
+            raise HTTPException(404, "No simulated network has that name.") from None
+        return RedirectResponse("/wifi", status_code=303)
+
+    @app.post("/sim/wifi/button")
+    def sim_button(user: sqlite3.Row = Depends(current_user)) -> Response:
+        sim_wifi()
+        require_network().request_setup("Setup button held for 5 s")
+        return RedirectResponse("/wifi", status_code=303)
 
     return app

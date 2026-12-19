@@ -2,6 +2,7 @@ import time
 import uuid
 
 import pytest
+from botocore.exceptions import ClientError, EndpointConnectionError
 
 from perch.clips import get_clip
 from perch.settings import load_settings, save_settings
@@ -39,16 +40,39 @@ def test_failed_upload_backs_off(conn, storage, add_clip, configured):
     name = add_clip()
 
     def broken(_settings):
-        raise ConnectionError("network unreachable")
+        raise ClientError({"Error": {"Code": "AccessDenied", "Message": "Access Denied"}}, "PutObject")
 
     uploader = Uploader(storage=storage, db_file=None, client_factory=broken)
     assert uploader.upload_due(conn, configured) == 0
     row = get_clip(conn, name)
     assert row["upload_status"] == "pending" and row["upload_attempts"] == 1
-    assert "network unreachable" in row["upload_error"]
+    assert "AccessDenied" in row["upload_error"]
     assert row["next_upload_at"] > time.time() + 20
     assert uploader.upload_due(conn, configured) == 0  # not due yet
     assert backoff_s(1) == 30 and backoff_s(3) == 120 and backoff_s(20) == 3600
+
+
+def test_offline_waits_without_backing_off(conn, storage, add_clip, configured):
+    first, second = add_clip("20261219_081502-081531"), add_clip("20261219_091502-091531")
+    online = False
+
+    def factory(settings):
+        if not online:
+            raise EndpointConnectionError(endpoint_url=settings.spaces_endpoint)
+        return make_client(settings)
+
+    uploader = Uploader(storage=storage, db_file=None, client_factory=factory, offline_retry_s=30)
+    now = time.time()
+    assert uploader.upload_due(conn, configured, now=now) == 0
+    for name in (first, second):
+        row = get_clip(conn, name)
+        assert row["upload_attempts"] == 0 and row["next_upload_at"] == 0  # being offline isn't the clip's fault
+    assert get_clip(conn, first)["upload_error"].startswith("Offline")
+
+    online = True
+    assert uploader.upload_due(conn, configured, now=now + 10) == 0  # waits out the offline check interval
+    assert uploader.upload_due(conn, configured, now=now + 31) == 2  # then the whole backlog goes
+    assert uploader.offline_until == 0
 
 
 def test_waits_when_spaces_not_configured(conn, storage, add_clip):

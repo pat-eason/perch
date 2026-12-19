@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 IS_LINUX = sys.platform.startswith("linux")
@@ -118,3 +119,11 @@ def wifi() -> dict[str, object] | None:
                 pass
         return {"interface": iface.strip(), "signal_dbm": signal, "ssid": ssid}
     return None
+
+
+def set_clock(ts: float) -> None:
+    """Set the system clock. Needs root or CAP_SYS_TIME (the dashboard's systemd unit grants it).
+
+    The time server corrects it later anyway, once the Pi is online.
+    """
+    time.clock_settime(time.CLOCK_REALTIME, ts)

@@ -4,6 +4,7 @@
 {% block content %}
 <form class="login-card" method="post" action="/login">
   <div class="login-brand"><img src="/static/favicon.svg" alt="" width="40" height="40"><h1>Perch</h1></div>
+  {% if next == '/wifi' %}<p class="muted login-note">Log in to set up Perch's Wi-Fi.</p>{% endif %}
   {% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endif %}
   <input type="hidden" name="next" value="{{ next }}">
   <label>Username

@@ -156,9 +156,9 @@ camera ─► perch-capture ─► /var/lib/perch/clips/<YYYYMMDD_HHMMSS-HHMMSS>
          SQLite (clips, detections, metrics, config, users)
           │               │                  │
    perch-uploader   perch-identify      perch-web ◄── browser (perch.local)
-   → DO Spaces      (low priority)          ▲
+   → DO Spaces      (low priority)     + Wi-Fi watchdog and setup hotspot
+                                            ▲
                                             │
-                                       perch-net (Wi-Fi watchdog + setup hotspot)
                                        perch-power (on/off schedule, battery, power modes)
 ```
 
@@ -169,8 +169,7 @@ camera ─► perch-capture ─► /var/lib/perch/clips/<YYYYMMDD_HHMMSS-HHMMSS>
 | `perch-capture` | Camera, motion detection, recording, thumbnails | picamera2, numpy, PyAV |
 | `perch-uploader` | Uploads to Spaces; local retention | boto3 |
 | `perch-identify` | Species ID queue | LiteRT (formerly the TFLite runtime), numpy, Pillow |
-| `perch-web` | Dashboard, login, settings, setup portal | FastAPI, Jinja2, htmx, uvicorn |
-| `perch-net` | Wi-Fi watchdog and setup hotspot | NetworkManager (nmcli / D-Bus) |
+| `perch-web` | Dashboard, login, settings; the Wi-Fi watchdog, setup hotspot and captive portal | FastAPI, Jinja2, uvicorn; NetworkManager via `nmcli` |
 | `perch-power` | Daily on/off schedule, battery readings, power modes, clean evening shutdown | astral, victron-ble, Witty Pi 4 software |
 
 ### Capture
@@ -263,13 +262,31 @@ Login:
 The onboard Wi-Fi chip can't reliably run its own network and join yours at the same time. So Perch uses a fallback hotspot instead:
 
 1. **Normal operation:** NetworkManager joins a saved network.
-2. **Starting setup mode:** If there's no connection for 90 s after boot, or the setup button is held for 5 s, Perch starts a hotspot called `Perch-Setup-XXXX` (WPA2).
+2. **Starting setup mode:** If there's no connection for 90 s (at boot or any time after), or the setup button is held for 5 s, Perch starts a hotspot called `Perch-Setup-XXXX` (WPA2).
 3. **On your phone:** Join the hotspot and a setup page opens automatically (a captive portal). Pick a network, enter its password, and optionally set the time zone and location. The page also sets the Pi's clock from the phone.
 4. **After setup:** The hotspot shuts down, Perch joins the network, and the page shows the new address (`perch.local`).
 5. **Timeout:** If setup mode sits idle for 15 minutes, the hotspot closes and Perch retries the home Wi-Fi.
 6. **Capture keeps running throughout.** Clips just wait in the upload queue.
 
 Prior work to borrow from: the comitup project.
+
+**How it's built** (`src/perch/network/`, milestone 4):
+
+- **No separate `perch-net` service.** The watchdog runs inside the dashboard process (`perch web --network nm`). The setup page needs both anyway, and it saves one Python process's memory on the 512 MB Zero 2 W.
+- **No root.** A polkit rule lets the `perch` user manage NetworkManager. The dashboard's systemd unit grants `CAP_SYS_TIME` for setting the clock, plus port 80.
+- **Hotspot.** A NetworkManager connection, `perch-setup`: access-point mode, WPA2, channel 6, address 10.42.0.1. Its shared mode provides DHCP and DNS for phones.
+- **Captive portal.** A dnsmasq setting answers every DNS name with 10.42.0.1. Phones check for internet by fetching pages such as `captive.apple.com`, and the dashboard redirects those requests to the Wi-Fi page, so the page opens by itself.
+- **Login required.** The setup page asks for the dashboard login, because the hotspot's password is a published default. A new Perch uses the default login, so first-time setup is unaffected.
+- **Scanning.** Perch scans before starting the hotspot and shows that list, because the radio may not scan while it's a hotspot. There's an "Other network" field for hidden networks.
+- **A bad password doesn't break a working setup.** A newly entered network gets its own profile, which replaces an older one for the same network only after it connects. If it can't connect, the new profile is deleted, and Perch goes back to setup mode or to the network it was on.
+- **No saved networks.** If none is saved, setup mode starts right away rather than after 90 s.
+- **Uploads while offline.** If Spaces can't be reached at all, the uploader checks every 30 s and doesn't count it against the clip. The backlog starts uploading soon after Wi-Fi returns instead of waiting out a long retry delay.
+- **The Wi-Fi page** also works on the home network. It shows the state and offline time, lists saved networks with a Forget button, has start and leave buttons for setup mode, and shows recent Wi-Fi events.
+
+Changes from the steps above:
+
+- **Step 3:** The location is left for the power milestone. A phone's location can only be read over HTTPS, so it will be typed in.
+- **Step 4:** The phone loses its connection as soon as Perch leaves the hotspot. So the page shows the new address and what to do *before* Perch switches. If the join fails, the hotspot comes back with the reason.
 
 ### Power manager
 
@@ -312,7 +329,8 @@ The test suite includes an end-to-end test of the same wiring: a simulated bird 
 | Local retention | 14 days after upload; keep at least 15% disk free |
 | ID confidence threshold | 0.5 |
 | Dashboard login | `perchAdmin` / `perchPassword` |
-| Setup hotspot | `Perch-Setup-XXXX`, password `perchsetup` |
+| Setup hotspot | `Perch-Setup-XXXX`, password `perchsetup`; starts after 90 s offline, closes after 15 min unused |
+| Setup button | GPIO 27 (physical pin 13) to ground; hold 5 s |
 
 ## Milestones
 
@@ -331,7 +349,8 @@ The test suite includes an end-to-end test of the same wiring: a simulated bird 
 **Progress as of 2026-12-19:**
 - **Built and tested on the Mac in the simulator:** milestones 1–3 (capture, dashboard, uploader), plus basic Activity and System pages.
 - **Pi camera backend:** written and tested against a fake Picamera2, but not yet run on hardware.
-- **Still to do for 1–3:** each "done when" check on the real hardware, starting with milestone 0 on the 3B.
+- **Milestone 4 (Wi-Fi setup mode):** built and tested in the simulator, which has pretend networks and routers you can switch off. The NetworkManager backend is tested against a fake `nmcli`.
+- **Still to do for 1–4:** each "done when" check on the real hardware, starting with milestone 0 on the 3B. For milestone 4, first check whether the Pi's radio can scan while it's a hotspot, and that iPhones and Android phones open the setup page by themselves.
 
 ## Open decisions
 

@@ -6,6 +6,12 @@
       "runtimeExecutable": ".venv/bin/perch",
       "runtimeArgs": ["sim", "--fresh", "--bird-interval", "20"],
       "port": 8080
+    },
+    {
+      "name": "perch-sim-new-device",
+      "runtimeExecutable": ".venv/bin/perch",
+      "runtimeArgs": ["sim", "--fresh", "--wifi-setup", "--bird-interval", "0"],
+      "port": 8080
     }
   ]
 }

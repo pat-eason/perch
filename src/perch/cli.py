@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .clips import Storage
 from .db import connect, db_path
-from .settings import default_data_dir, load_settings, parse_cli_value, save_settings, setting_names
+from .settings import SECRET_FIELDS, default_data_dir, load_settings, parse_cli_value, save_settings, setting_names
 
 SIM_DATA_DIR = Path("var/sim")
 
@@ -63,6 +63,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--video", type=Path, help="loop this video as the camera feed instead of the drawn scene")
     p.add_argument("--fresh", action="store_true", help="delete the simulator's data folder first")
+    p.add_argument(
+        "--wifi-setup", action="store_true", help="start like a new device with no saved Wi-Fi, in setup mode"
+    )
 
     p = sub.add_parser("capture", help="run the capture service")
     p.add_argument("--camera", choices=("pi", "sim"), default="pi", help="camera to use (default pi)")
@@ -71,6 +74,13 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("web", help="run the dashboard")
     p.add_argument("--host", default="0.0.0.0", help="address to listen on (default all)")
     p.add_argument("--port", type=int, default=80, help="port (default 80)")
+    p.add_argument(
+        "--network",
+        choices=("none", "nm"),
+        default="none",
+        help="manage Wi-Fi and setup mode through NetworkManager (nm), as on the Pi; default none",
+    )
+    p.add_argument("--wifi-interface", default="wlan0", help="with --network nm: the Wi-Fi device (default wlan0)")
 
     sub.add_parser("uploader", help="run the uploader")
     sub.add_parser("settings", help="show the current settings")
@@ -100,6 +110,7 @@ def main(argv: list[str] | None = None) -> int:
             bird_interval_s=args.bird_interval,
             video=args.video,
             fresh=args.fresh,
+            wifi_setup=args.wifi_setup,
         )
         return 0
 
@@ -127,7 +138,23 @@ def main(argv: list[str] | None = None) -> int:
 
         from .web.app import create_app
 
-        uvicorn.run(create_app(data_dir), host=args.host, port=args.port, log_level="warning")
+        network = None
+        if args.network == "nm":
+            from .network import NetworkService
+            from .network.button import watch_setup_button
+            from .network.nm import NmWifi
+
+            net_conn = connect(db_file)
+            network = NetworkService(NmWifi(args.wifi_interface), load_settings=lambda: load_settings(net_conn))
+            threading.Thread(target=network.run, name="wifi", daemon=True).start()
+            button = watch_setup_button(  # noqa: F841 - kept alive for the button's callbacks
+                network.settings.setup_button_gpio, lambda: network.request_setup("Setup button held for 5 s")
+            )
+        try:
+            uvicorn.run(create_app(data_dir, network=network), host=args.host, port=args.port, log_level="warning")
+        finally:
+            if network:
+                network.stop.set()
         return 0
 
     with closing(connect(db_file)) as conn:
@@ -144,7 +171,7 @@ def main(argv: list[str] | None = None) -> int:
             except ValueError as exc:
                 print(exc, file=sys.stderr)
                 return 2
-            shown = "********" if args.name == "spaces_secret" else repr(value)
+            shown = "********" if args.name in SECRET_FIELDS else repr(value)
             print(f"Set {args.name} = {shown}. Restart capture for camera and motion changes to take effect.")
             return 0
         if args.command == "reset-password":

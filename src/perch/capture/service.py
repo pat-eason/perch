@@ -63,6 +63,7 @@ class CaptureService:
         self.recorder = ClipRecorder.from_settings(settings)
         self.clips_saved = 0
         self.clips_discarded = 0
+        self.frames_seen = 0
         self._incoming: Path | None = None
         self._clip_started = 0.0
         self._peak_score = 0.0
@@ -82,6 +83,7 @@ class CaptureService:
             log.info("Capture running (%s camera)", self.camera.backend)
             while not self.stop.is_set():
                 frame = self.camera.read_motion_frame()
+                self.frames_seen += 1
                 now = time.time()
                 score, motion = self.detector.update(frame)
                 decision = self.recorder.update(now, motion)

@@ -1,15 +1,18 @@
 [Unit]
-Description=Perch dashboard
-After=network.target
+Description=Perch dashboard, Wi-Fi watchdog and setup hotspot
+Wants=NetworkManager.service
+After=network.target NetworkManager.service
 
 [Service]
 User=perch
 Group=perch
+SupplementaryGroups=gpio
 Environment=PERCH_DATA_DIR=/var/lib/perch
-ExecStart=/opt/perch/.venv/bin/perch web --port 80
-# Lets the dashboard use port 80 without running as root.
-AmbientCapabilities=CAP_NET_BIND_SERVICE
-Restart=on-failure
+ExecStart=/opt/perch/.venv/bin/perch web --port 80 --network nm
+# Port 80 without root, and setting the clock from a phone during Wi-Fi setup.
+# Wi-Fi changes are allowed by deploy/polkit/50-perch.rules.
+AmbientCapabilities=CAP_NET_BIND_SERVICE CAP_SYS_TIME
+Restart=always
 RestartSec=5
 
 [Install]

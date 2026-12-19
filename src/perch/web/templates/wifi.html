@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}Wi-Fi{% endblock %}
+{% macro signal_bars(value) -%}
+{%- set level = 4 if value >= 75 else 3 if value >= 50 else 2 if value >= 25 else 1 -%}
+<span class="signal" data-level="{{ level }}" title="Signal {{ value }}%" aria-label="Signal {{ value }}%"><i></i><i></i><i></i><i></i></span>
+{%- endmacro %}
+{% block content %}
+<div class="page-head"><div>
+  <h1>Wi-Fi</h1>
+  <p class="muted">
+    {% if not net %}Not managed by this dashboard
+    {% elif net.mode == 'connected' %}Connected to {{ net.ssid }}
+    {% elif net.mode == 'setup' %}Setup mode: hotspot {{ net.hotspot_name }} is on
+    {% elif net.mode == 'joining' %}Joining {{ net.joining_ssid }}…
+    {% elif net.mode == 'offline' %}Not connected
+    {% else %}Checking…{% endif %}
+  </p>
+</div></div>
+
+{% if not net %}
+<section class="panel form-narrow">
+  <p>This dashboard isn't managing Wi-Fi. On the Pi, <code>perch web --network nm</code> runs the Wi-Fi watchdog and setup mode; <code>perch sim</code> simulates them.</p>
+  {% if device_wifi %}
+  <dl class="details">
+    <dt>Interface</dt><dd>{{ device_wifi.interface }}</dd>
+    <dt>Network</dt><dd>{{ device_wifi.ssid or '—' }}</dd>
+    <dt>Signal</dt><dd>{{ '%.0f dBm'|format(device_wifi.signal_dbm) if device_wifi.signal_dbm is not none else '—' }}</dd>
+  </dl>
+  {% endif %}
+</section>
+{% else %}
+
+{% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>
+{% elif net.last_error %}<p class="alert alert-error" role="alert">{{ net.last_error }}</p>{% endif %}
+
+<div class="two-col">
+<section class="panel">
+  <h2>Status</h2>
+  <dl class="details">
+    <dt>State</dt>
+    <dd>
+      {% if net.mode == 'connected' %}<span class="badge badge-ok">Connected</span>
+      {% elif net.mode == 'setup' %}<span class="badge badge-wait">Setup mode</span>
+      {% elif net.mode == 'joining' %}<span class="badge badge-wait">Joining</span>
+      {% elif net.mode == 'offline' %}<span class="badge badge-bad">Offline</span>
+      {% else %}<span class="badge">Checking</span>{% endif %}
+    </dd>
+    {% if net.mode == 'connected' %}
+      <dt>Network</dt><dd>{{ net.ssid }}</dd>
+      <dt>Address</dt><dd>{{ net.ip or '—' }}{% if dashboard_url %} · <a href="{{ dashboard_url }}">{{ dashboard_url }}</a>{% endif %}</dd>
+      {% if net.signal is not none %}
+      <dt>Signal</dt><dd>{{ signal_bars(net.signal) }} {{ net.signal }}%{% if net.signal < 35 %} <span class="badge badge-wait">Weak</span>{% endif %}</dd>
+      {% endif %}
+    {% elif net.mode == 'offline' %}
+      <dt>Offline for</dt><dd>{{ (now - net.offline_since)|duration if net.offline_since else '—' }}</dd>
+      {% if net.setup_starts_at %}
+      <dt>Setup mode</dt><dd>Starts in about {{ [net.setup_starts_at - now, 0]|max|duration }} unless Perch rejoins a saved network</dd>
+      {% endif %}
+    {% elif net.mode == 'setup' %}
+      <dt>Why</dt><dd>{{ net.setup_reason }}</dd>
+      <dt>On since</dt><dd>{{ fmt_time(net.setup_since, '%-I:%M %p') }}</dd>
+      <dt>Closes</dt><dd>In about {{ [net.setup_closes_at - now, 0]|max|duration }} if no one uses it; then Perch tries its saved networks again</dd>
+    {% elif net.mode == 'joining' %}
+      <dt>Network</dt><dd>{{ net.joining_ssid }}</dd>
+    {% endif %}
+  </dl>
+  <div class="panel-actions">
+    {% if net.mode == 'setup' %}
+      <form method="post" action="/wifi/setup/stop"><button class="btn" type="submit">Leave setup mode</button></form>
+    {% elif net.mode != 'joining' %}
+      <form method="post" action="/wifi/setup" data-confirm="Start setup mode? Perch will leave its current network, so this page will stop working until you join {{ net.hotspot_name }}.">
+        <button class="btn" type="submit">Start setup mode</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Setup hotspot</h2>
+  <dl class="details">
+    <dt>Name</dt><dd><code>{{ net.hotspot_name }}</code></dd>
+    <dt>Password</dt><dd><code>{{ settings.hotspot_password }}</code></dd>
+  </dl>
+  <p class="muted small">Perch turns this on when it can't reach a saved network for {{ settings.setup_after_s|duration }}, when the setup button is held for 5 seconds, or from this page. Join it from your phone and this page opens by itself. Perch keeps recording while it's on; clips upload once it's back on Wi-Fi.</p>
+</section>
+</div>
+
+<form id="scan-form" method="post" action="/wifi/scan"></form>
+<form class="panel" method="post" action="/wifi/join" id="join">
+  <div class="panel-head">
+    <h2>Join a network</h2>
+    <button class="btn btn-quiet btn-small" type="submit" form="scan-form">Scan again</button>
+  </div>
+  <p class="muted small">
+    Perch can only use 2.4 GHz networks.
+    {% if net.scanned_at %}List from {{ fmt_time(net.scanned_at, '%-I:%M %p') }}{% if net.mode == 'setup' %}, before the hotspot started; the radio may not be able to scan again until it's off{% endif %}.{% endif %}
+  </p>
+  <div class="net-list" role="radiogroup" aria-label="Networks">
+    {% for n in net.networks %}
+    <label class="net-row">
+      <input type="radio" name="ssid" value="{{ n.ssid }}" {% if form.ssid == n.ssid %}checked{% endif %}>
+      <span class="net-name">{{ n.ssid }}</span>
+      {% if n.ssid == net.ssid %}<span class="badge badge-ok">Connected</span>{% elif n.ssid in saved_ssids %}<span class="badge">Saved</span>{% endif %}
+      <span class="net-meta">{{ 'Open' if n.is_open else n.security }} {{ signal_bars(n.signal) }}</span>
+    </label>
+    {% else %}
+    <p class="muted small net-empty">No networks found. Try Scan again, or type the name below.</p>
+    {% endfor %}
+    <label class="net-row">
+      <input type="radio" name="ssid" value="__other__" {% if form.ssid == '__other__' or not net.networks %}checked{% endif %}>
+      <span class="net-name">Other network</span>
+      <span class="net-meta">Hidden, or not in the list</span>
+    </label>
+    <input class="net-other" name="other_ssid" placeholder="Network name" aria-label="Other network name" value="{{ form.other_ssid or '' }}" autocapitalize="off" autocorrect="off" spellcheck="false">
+  </div>
+  <label>Password
+    <input name="password" type="password" autocomplete="off" maxlength="64" placeholder="Leave empty for an open network">
+  </label>
+  <label>Time zone
+    <input name="timezone" id="tz" value="{{ form.timezone or settings.timezone }}" placeholder="e.g. America/Chicago" autocapitalize="off" spellcheck="false">
+  </label>
+  <input type="hidden" name="client_time_ms" id="client-time">
+  <button class="btn btn-primary" type="submit">Join</button>
+  <p class="muted small">Perch leaves {% if net.mode == 'setup' %}this hotspot{% else %}its current network{% endif %} to try, so this page will stop working. If it can't join, it starts setup mode again with the reason. If Perch's clock hasn't been set from the internet, it's set from this device's.</p>
+</form>
+
+<div class="two-col">
+<section class="panel">
+  <h2>Saved networks</h2>
+  {% if saved %}
+  <table class="table">
+    {% for n in saved %}
+    <tr>
+      <td>{{ n.ssid }}{% if n.name != n.ssid %} <span class="muted small">(saved as {{ n.name }})</span>{% endif %}</td>
+      <td class="num">
+        <form method="post" action="/wifi/forget" data-confirm="Forget {{ n.ssid }}? Perch won't join it again until you enter its password.">
+          <input type="hidden" name="ssid" value="{{ n.ssid }}">
+          <button class="btn btn-quiet btn-small" type="submit">Forget</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted small">None yet.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Recent changes</h2>
+  <ul class="events">
+    {% for e in net.events[:12] %}
+    <li{% if e.problem %} class="problem"{% endif %}><span class="muted">{{ fmt_time(e.ts, '%-I:%M:%S %p') }}</span> {{ e.text }}</li>
+    {% else %}
+    <li class="muted">Nothing yet.</li>
+    {% endfor %}
+  </ul>
+</section>
+</div>
+
+{% if sim_wifi %}
+<section class="panel panel-sim">
+  <h2>Simulated Wi-Fi</h2>
+  <p class="muted small">Pretend routers within range of Perch. Switch the one Perch is on off, and after {{ settings.setup_after_s|duration }} it starts setup mode. You can't join a pretend hotspot, so this browser plays the phone that joined it.</p>
+  <table class="table">
+    {% for n in sim_wifi.networks.values() %}
+    <tr>
+      <td>{{ n.ssid }}</td>
+      <td>{% if n.password %}password <code>{{ n.password }}</code>{% else %}open{% endif %}</td>
+      <td>{{ 'On' if n.up else 'Off' }}</td>
+      <td class="num">
+        <form method="post" action="/sim/wifi/router">
+          <input type="hidden" name="ssid" value="{{ n.ssid }}">
+          <input type="hidden" name="up" value="{{ 0 if n.up else 1 }}">
+          <button class="btn btn-small" type="submit">{{ 'Switch off' if n.up else 'Switch on' }}</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  <div class="panel-actions">
+    <form method="post" action="/sim/wifi/button"><button class="btn btn-sim" type="submit">Hold the setup button</button></form>
+  </div>
+</section>
+{% endif %}
+
+<script>
+(() => {
+  const join = document.getElementById("join");
+  const tz = document.getElementById("tz");
+  if (tz && !tz.value) {
+    try { tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+  }
+  let edited = false;
+  join.addEventListener("input", () => { edited = true; });
+  join.addEventListener("submit", () => { document.getElementById("client-time").value = String(Date.now()); });
+  const other = join.querySelector("[name=other_ssid]");
+  other.addEventListener("focus", () => { join.querySelector("[value=__other__]").checked = true; });
+
+  // Reload when the Wi-Fi state changes, unless someone is filling in the form.
+  const shown = {{ net.mode|tojson }};
+  setInterval(async () => {
+    if (edited) return;
+    try {
+      const r = await fetch("/api/wifi", { cache: "no-store" });
+      if (r.ok && (await r.json()).mode !== shown) location.reload();
+    } catch (e) {}
+  }, 3000);
+})();
+</script>
+{% endif %}
+
+<script>
+document.querySelectorAll("form[data-confirm]").forEach((form) => {
+  form.addEventListener("submit", (e) => { if (!confirm(form.dataset.confirm)) e.preventDefault(); });
+});
+</script>
+{% endblock %}

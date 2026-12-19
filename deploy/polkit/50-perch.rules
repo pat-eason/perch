@@ -1,0 +1,8 @@
+// Lets the perch service account manage Wi-Fi through NetworkManager without root:
+// joining networks, forgetting them, and running the setup hotspot.
+// Install to /etc/polkit-1/rules.d/50-perch.rules
+polkit.addRule(function (action, subject) {
+    if (subject.user == "perch" && action.id.indexOf("org.freedesktop.NetworkManager.") == 0) {
+        return polkit.Result.YES;
+    }
+});

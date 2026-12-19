@@ -11,8 +11,10 @@ The plan, parts list and milestones are in [SCOPE.md](SCOPE.md).
 | Capture: motion detection, pre-roll, clip naming and storage | Built, tested with the simulated camera |
 | Dashboard: login, clips, playback, activity, system | Built, tested |
 | Uploader: Spaces uploads with retries, local retention | Built, tested against a local S3 server |
+| Wi-Fi: watchdog, setup hotspot, captive portal, Wi-Fi page | Built, tested with simulated Wi-Fi |
 | Raspberry Pi camera backend (Picamera2) | Written and tested against a fake Picamera2; **not yet run on hardware** |
-| Species ID, Wi-Fi setup mode, power manager, settings page | Not started |
+| NetworkManager Wi-Fi backend and setup button | Written and tested against a fake `nmcli`; **not yet run on hardware** |
+| Species ID, power manager, settings page | Not started |
 
 ## Run it on your computer
 
@@ -20,6 +22,7 @@ You don't need a Pi. `perch sim` runs the whole system in one process:
 - a simulated camera that draws a feeder and sends cartoon birds
 - the real capture service and motion detection
 - the real uploader, pointed at a local S3 server standing in for Spaces
+- the Wi-Fi watchdog and setup mode, with pretend networks
 - the dashboard
 
 ```bash
@@ -37,11 +40,25 @@ Simulator options:
 | `--bird-interval 20` | Average seconds between random birds; `0` means only when you send one |
 | `--video path/to/feeder.mp4` | Loop a real video as the camera feed instead of the drawn scene |
 | `--fresh` | Start with an empty data folder |
+| `--wifi-setup` | Start like a brand-new Perch with no saved Wi-Fi, so it comes up in setup mode |
 | `--port 8080`, `--s3-port 9000` | Ports for the dashboard and the S3 stand-in |
 
 **Data:** Clips, the database and settings go in `./var/sim`.
 
 **S3 stand-in:** It keeps uploads in memory, so it starts empty each run, and clips already on disk upload again. Browse what's in it at http://127.0.0.1:9000/moto-api/.
+
+### Trying Wi-Fi setup in the simulator
+
+The Wi-Fi page has a **Simulated Wi-Fi** panel. It lists pretend networks in range, with their passwords, and has buttons to switch each pretend router off and on. Uploads only get through while the pretend Wi-Fi is connected, as on the Pi.
+
+- **First-time setup:** Run `perch sim --fresh --wifi-setup`. Perch starts in setup mode; pick **Backyard** on the Wi-Fi page, with password `birdseed`. Try a wrong password first to see what happens.
+- **Losing Wi-Fi:** Switch Backyard's router off. After 90 s Perch starts setup mode. Clips recorded meanwhile wait, then upload once Perch rejoins.
+- **The setup button:** **Hold the setup button** starts setup mode at once.
+- **The captive portal:** Your browser plays the phone. This is the check an iPhone makes, and it should be redirected to the Wi-Fi page:
+
+```bash
+curl -i -H "Host: captive.apple.com" http://127.0.0.1:8080/hotspot-detect.html
+```
 
 ## Tests
 
@@ -49,7 +66,9 @@ Simulator options:
 .venv/bin/python -m pytest
 ```
 
-The suite includes an end-to-end test. It sends a simulated bird and checks the clip goes all the way through: a playable H.264 file on disk, upload to the local S3 server, and listing and playback in the dashboard.
+There are two end-to-end tests:
+- **A bird visit:** a simulated bird becomes a playable H.264 file on disk, is uploaded to the local S3 server, and is listed and playable in the dashboard.
+- **A Wi-Fi outage:** the home router goes down during a visit, Perch starts setup mode, a phone's captive-portal check lands on the Wi-Fi page, Perch rejoins through it, and the waiting clip uploads.
 
 ## Commands
 
@@ -58,7 +77,7 @@ The suite includes an end-to-end test. It sends a simulated bird and checks the 
 | `perch sim` | Everything on this computer, simulated (see above) |
 | `perch capture [--camera pi\|sim]` | The capture service |
 | `perch uploader` | The uploader service |
-| `perch web [--port 80]` | The dashboard |
+| `perch web [--port 80] [--network nm]` | The dashboard. With `--network nm`, it also runs the Wi-Fi watchdog and setup mode through NetworkManager, as on the Pi. |
 | `perch settings` | Show current settings |
 | `perch set NAME VALUE` | Change a setting, e.g. `perch set post_roll_s 4` or `perch set timezone America/Chicago` |
 | `perch reset-password` | Restore the default dashboard login |
@@ -76,6 +95,20 @@ perch set spaces_secret YOUR_SECRET
 ```
 
 Use a private bucket, and an access key limited to that bucket.
+
+## Wi-Fi and setup mode
+
+Perch joins your Wi-Fi with NetworkManager. If it can't reach a saved network for 90 seconds, or the setup button is held for 5 seconds, it starts a hotspot named `Perch-Setup-XXXX`, with password `perchsetup`.
+
+1. Join the hotspot from your phone. The setup page opens by itself.
+2. Log in with your dashboard login.
+3. Pick your network and enter its password.
+
+Perch then leaves the hotspot to join your network. If it can't, the hotspot comes back within a minute with the reason. An unused hotspot closes after 15 minutes, and Perch tries its saved networks again. Recording carries on the whole time; clips upload once Perch is back online.
+
+The **Wi-Fi** tab in the dashboard shows the current state and the saved networks, and can start setup mode on purpose, for example to move Perch to a new network.
+
+Settings: `setup_after_s` (90), `setup_timeout_s` (900), `hotspot_password`, and `setup_button_gpio` (27, which is physical pin 13; wire the button from that pin to ground; `null` turns the button off).
 
 ## How clips are stored
 
@@ -102,6 +135,9 @@ sudo mkdir -p /opt/perch /var/lib/perch && sudo chown perch: /var/lib/perch
 sudo python3 -m venv --system-site-packages /opt/perch/.venv   # so Picamera2 is importable
 sudo /opt/perch/.venv/bin/pip install -e /opt/perch
 sudo cp /opt/perch/deploy/systemd/*.service /etc/systemd/system/
+sudo cp /opt/perch/deploy/polkit/50-perch.rules /etc/polkit-1/rules.d/                  # lets perch manage Wi-Fi
+sudo cp /opt/perch/deploy/NetworkManager/dnsmasq-shared.d/perch-captive.conf \
+        /etc/NetworkManager/dnsmasq-shared.d/                                           # captive portal DNS
 sudo systemctl enable --now perch-capture perch-uploader perch-web
 ```
 
@@ -112,7 +148,8 @@ Then open `http://<pi address>/`.
 ```
 src/perch/
   capture/     motion detection, clip start/stop logic, camera backends (Pi and simulated), the service
-  web/         dashboard (FastAPI + Jinja templates)
+  network/     Wi-Fi watchdog and setup mode; NetworkManager and simulated Wi-Fi backends; setup button
+  web/         dashboard (FastAPI + Jinja templates), including the Wi-Fi page and captive portal
   clips.py     naming, folders, the clips table
   uploader.py  uploads and retention
   spaces.py    S3 client for Spaces
@@ -120,5 +157,5 @@ src/perch/
   settings.py  defaults plus overrides stored in the database
   db.py        SQLite schema and migrations
 tests/         unit tests, a fake Picamera2, and the end-to-end test
-deploy/        systemd units
+deploy/        systemd units, the polkit rule and captive-portal DNS setting
 ```

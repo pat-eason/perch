@@ -1,7 +1,9 @@
 """The uploader service: send finished clips to Spaces, and keep the device's disk from filling.
 
-Uploads retry with growing delays, so a Wi-Fi outage just builds a backlog that clears
-when the network comes back.
+A failed upload retries with growing delays. Being offline is different: when Spaces
+can't be reached at all (no Wi-Fi, or Perch is in setup mode), nothing counts against
+the clips, and the uploader checks again every 30 seconds, so the backlog starts
+clearing soon after the network comes back.
 
 Retention, on the device only:
 - An uploaded clip is deleted from the device once it's older than `retention_days`.
@@ -20,6 +22,9 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
+from botocore.exceptions import ConnectionError as BotoConnectionError
+from botocore.exceptions import HTTPClientError
+
 from . import spaces
 from .clips import Storage
 from .db import connect
@@ -29,11 +34,17 @@ log = logging.getLogger(__name__)
 
 RETENTION_EVERY_S = 600
 MAX_BACKOFF_S = 3600
+OFFLINE_RETRY_S = 30
 
 
 def _disk_usage(root: Path) -> tuple[int, int]:
     usage = shutil.disk_usage(root)
     return usage.free, usage.total
+
+
+def is_offline_error(exc: BaseException) -> bool:
+    """Whether an upload failed because Spaces couldn't be reached at all."""
+    return isinstance(exc, (BotoConnectionError, HTTPClientError, ConnectionError, TimeoutError))
 
 
 def backoff_s(attempts: int) -> float:
@@ -51,6 +62,7 @@ class Uploader:
         poll_s: float = 5.0,
         client_factory: Callable[[Settings], Any] = spaces.make_client,
         disk_usage: Callable[[Path], tuple[int, int]] | None = None,
+        offline_retry_s: float = OFFLINE_RETRY_S,
     ):
         self.storage = storage
         self.db_file = db_file
@@ -58,9 +70,11 @@ class Uploader:
         self.poll_s = poll_s
         self.client_factory = client_factory
         self.disk_usage = disk_usage or _disk_usage
+        self.offline_retry_s = offline_retry_s
         self._client: Any = None
         self._client_key: tuple | None = None
         self._warned_unconfigured = False
+        self.offline_until = 0.0
         self.uploaded = 0
 
     def run(self) -> None:
@@ -95,6 +109,8 @@ class Uploader:
             return 0
         self._warned_unconfigured = False
         now = now or time.time()
+        if now < self.offline_until:
+            return 0
         rows = conn.execute(
             "SELECT name, upload_attempts FROM clips WHERE upload_status = 'pending' AND next_upload_at <= ?"
             " AND local_deleted_at IS NULL ORDER BY started_at LIMIT 20",
@@ -108,6 +124,14 @@ class Uploader:
             try:
                 prefix = spaces.upload_clip(self._get_client(settings), settings, self.storage, name)
             except Exception as exc:  # noqa: BLE001 - any failure means retry later
+                if is_offline_error(exc):
+                    if not self.offline_until:
+                        log.warning("Can't reach Spaces (%s); clips will wait, checking every %gs", exc, self.offline_retry_s)
+                    self.offline_until = now + self.offline_retry_s
+                    conn.execute(
+                        "UPDATE clips SET upload_error = ? WHERE name = ?", (f"Offline: {exc}"[:500], name)
+                    )
+                    break
                 attempts = row["upload_attempts"] + 1
                 delay = backoff_s(attempts)
                 conn.execute(
@@ -116,6 +140,9 @@ class Uploader:
                 )
                 log.warning("Upload of %s failed (attempt %d), retrying in %.0fs: %s", name, attempts, delay, exc)
                 continue
+            if self.offline_until:
+                log.info("Spaces is reachable again")
+                self.offline_until = 0.0
             conn.execute(
                 "UPDATE clips SET upload_status = 'uploaded', uploaded_at = ?, remote_prefix = ?, upload_error = NULL"
                 " WHERE name = ?",

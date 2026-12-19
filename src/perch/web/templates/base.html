@@ -15,6 +15,7 @@
     <a href="/" {% if nav == 'clips' %}aria-current="page"{% endif %}>Clips</a>
     <a href="/activity" {% if nav == 'activity' %}aria-current="page"{% endif %}>Activity</a>
     <a href="/system" {% if nav == 'system' %}aria-current="page"{% endif %}>System</a>
+    <a href="/wifi" {% if nav == 'wifi' %}aria-current="page"{% endif %}>Wi-Fi</a>
     <a href="/account" {% if nav == 'account' %}aria-current="page"{% endif %}>Account</a>
   </nav>
   <div class="topbar-actions">
@@ -27,6 +28,11 @@
 {% if sim %}
 <div class="banner banner-sim">
   <strong>Simulation.</strong> Simulated camera; uploads go to a local S3 stand-in at <code>{{ sim.endpoint }}</code>, bucket <code>{{ sim.bucket }}</code>.
+</div>
+{% endif %}
+{% if net and net.mode == 'setup' and nav != 'wifi' %}
+<div class="banner banner-warn">
+  <strong>Wi-Fi setup mode.</strong> Perch's hotspot {{ net.hotspot_name }} is on. It's still recording; clips upload once it's back on Wi-Fi. <a href="/wifi">Set up Wi-Fi</a>
 </div>
 {% endif %}
 {% if user.must_change_password %}

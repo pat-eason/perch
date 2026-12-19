@@ -202,6 +202,41 @@ input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .table-settings td:first-child { width: 40%; }
 
+/* Wi-Fi */
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.panel-head h2 { margin: 0; }
+.panel-sim { border-color: var(--sim); background: var(--sim-bg); }
+.panel-sim .btn-sim { border-color: var(--sim); }
+.btn-small { padding: 0.25rem 0.6rem; font-size: 0.85rem; }
+.net-list { border: 1px solid var(--border); border-radius: 8px; margin: 0.75rem 0 1rem; overflow: hidden; }
+.net-row { display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0.6rem 0.8rem; border-top: 1px solid var(--border); font-weight: 400; cursor: pointer; }
+.net-row:first-child { border-top: 0; }
+.net-row:hover { background: var(--surface-2); }
+.net-row:has(input:checked) { background: var(--ok-bg); }
+.net-row input { margin: 0; accent-color: var(--accent); }
+.net-name { font-weight: 600; overflow-wrap: anywhere; }
+.net-meta { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
+.net-other { margin: 0 0.8rem 0.8rem; width: calc(100% - 1.6rem) !important; }
+.net-empty { padding: 0.6rem 0.8rem; margin: 0; }
+.signal { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; vertical-align: -1px; }
+.signal i { display: block; width: 3px; background: var(--border); border-radius: 1px; }
+.signal i:nth-child(1) { height: 25%; }
+.signal i:nth-child(2) { height: 50%; }
+.signal i:nth-child(3) { height: 75%; }
+.signal i:nth-child(4) { height: 100%; }
+.signal[data-level="1"] i:nth-child(-n+1),
+.signal[data-level="2"] i:nth-child(-n+2),
+.signal[data-level="3"] i:nth-child(-n+3),
+.signal[data-level="4"] i { background: var(--text); }
+.events { list-style: none; margin: 0; padding: 0; font-size: 0.85rem; }
+.events li { padding: 0.3rem 0; border-top: 1px solid var(--border); }
+.events li:first-child { border-top: 0; }
+.events li.problem { color: var(--bad); }
+.events .muted { margin-right: 0.4rem; font-variant-numeric: tabular-nums; }
+.switching ol { padding-left: 1.2rem; }
+.switching li { margin: 0.4rem 0; }
+.login-note { margin: -0.75rem 0 1rem; }
+
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
 .two-col .panel { margin-bottom: 1.25rem; }
 

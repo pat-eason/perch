@@ -3,7 +3,10 @@
 One process runs:
 - the capture service with the simulated camera (cartoon birds at random, or on demand)
 - the uploader, pointed at a local S3 server standing in for DigitalOcean Spaces
+- the Wi-Fi watchdog and setup mode, with pretend networks and routers you can switch off
 - the dashboard, with a "Send a bird" button
+
+Uploads only get through while the pretend Wi-Fi is connected, as on the Pi.
 
 Clips, the database and settings are real files in the data folder (./var/sim by default).
 The S3 stand-in keeps uploads in memory, so it starts empty each run; clips already on
@@ -17,6 +20,7 @@ import shutil
 import socketserver
 import sqlite3
 import threading
+import time
 from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
@@ -26,7 +30,10 @@ from .capture.service import CaptureService
 from .capture.sim_camera import SimCamera
 from .clips import Storage
 from .db import connect, db_path
-from .settings import load_settings, save_settings
+from .network import NetworkService
+from .network.sim_wifi import SimWifi
+from .settings import Settings, load_settings, save_settings
+from .spaces import make_client
 from .uploader import Uploader
 
 log = logging.getLogger(__name__)
@@ -43,9 +50,31 @@ class SimControls:
     camera: SimCamera
     endpoint: str
     bucket: str = SIM_BUCKET
+    wifi: SimWifi | None = None
 
     def trigger_bird(self) -> str:
         return self.camera.trigger_bird()
+
+
+def offline_when_wifi_is(wifi: SimWifi, make: Callable[[Settings], Any] = make_client) -> Callable[[Settings], Any]:
+    """An S3 client factory whose clients fail like a Pi's would while the pretend Wi-Fi is down."""
+    from botocore.exceptions import EndpointConnectionError
+
+    def factory(settings: Settings) -> Any:
+        client = make(settings)
+
+        def refuse_when_offline(request: Any, **_: Any) -> None:
+            if not wifi.online:
+                raise EndpointConnectionError(endpoint_url=request.url)
+
+        client.meta.events.register("before-send", refuse_when_offline)
+        return client
+
+    return factory
+
+
+def pretend_set_clock(ts: float) -> None:
+    log.info("Simulator: the Pi would set its clock to %s now", time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(ts)))
 
 
 class S3StandIn:
@@ -98,8 +127,6 @@ def point_at_stand_in(conn: sqlite3.Connection, endpoint: str, bucket: str = SIM
     """Configure uploads for the stand-in, create the bucket, and re-queue clips on disk."""
     from botocore.exceptions import ClientError
 
-    from .spaces import make_client
-
     save_settings(
         conn,
         {
@@ -141,6 +168,7 @@ def run_sim(
     bird_interval_s: float = 45.0,
     video: Path | None = None,
     fresh: bool = False,
+    wifi_setup: bool = False,
 ) -> None:
     import uvicorn
 
@@ -160,22 +188,40 @@ def run_sim(
         settings = load_settings(conn)
 
     stop = threading.Event()
+    wifi = SimWifi(
+        portal_address=f"{host}:{port}",
+        saved={} if wifi_setup else {"Backyard": "birdseed"},
+        device_id=settings.device_id,
+    )
+    net_conn = connect(db_file)
+    network = NetworkService(
+        wifi,
+        load_settings=lambda: load_settings(net_conn),
+        stop=stop,
+        set_clock=pretend_set_clock,
+        clock_synced=lambda: None,
+    )
     camera = SimCamera(settings, bird_interval_s=bird_interval_s, video=video)
     capture = CaptureService(settings=settings, storage=storage, db_file=db_file, camera=camera, stop=stop)
-    uploader = Uploader(storage=storage, db_file=db_file, stop=stop, poll_s=2.0)
+    uploader = Uploader(
+        storage=storage, db_file=db_file, stop=stop, poll_s=2.0, client_factory=offline_when_wifi_is(wifi)
+    )
     threads = [
         threading.Thread(target=_guarded(capture.run, "Capture", stop), name="capture", daemon=True),
         threading.Thread(target=_guarded(uploader.run, "Uploader", stop), name="uploader", daemon=True),
+        threading.Thread(target=_guarded(network.run, "Wi-Fi watchdog", stop), name="wifi", daemon=True),
     ]
     for t in threads:
         t.start()
 
-    app = create_app(data_dir, sim=SimControls(camera=camera, endpoint=endpoint))
+    app = create_app(data_dir, sim=SimControls(camera=camera, endpoint=endpoint, wifi=wifi), network=network)
     birds = f"a bird about every {bird_interval_s:g}s" if bird_interval_s > 0 else "birds only when you send one"
+    wifi_state = "a new device with no saved network (setup mode)" if wifi_setup else "joined the pretend network Backyard"
     print(
         "\nPerch simulator\n"
         f"  Dashboard:   http://{host}:{port}   (perchAdmin / perchPassword)\n"
         f"  Camera:      simulated, {birds}\n"
+        f"  Wi-Fi:       simulated, {wifi_state}; controls on the Wi-Fi page\n"
         f"  S3 stand-in: {endpoint}   bucket {SIM_BUCKET}  (browse it at {endpoint}/moto-api/)\n"
         f"  Data folder: {data_dir.resolve()}\n"
         "Press Ctrl+C to stop.\n",
@@ -191,5 +237,6 @@ def run_sim(
         stop.set()
         for t in threads:
             t.join(timeout=15)
+        net_conn.close()
         s3.stop()
         print(f"Simulator stopped. {capture.clips_saved} clip(s) recorded, {uploader.uploaded} uploaded.")

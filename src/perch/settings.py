@@ -23,7 +23,7 @@ from .db import transaction
 log = logging.getLogger(__name__)
 
 DEFAULT_DATA_DIR = Path("/var/lib/perch")
-SECRET_FIELDS = frozenset({"spaces_secret"})
+SECRET_FIELDS = frozenset({"spaces_secret", "hotspot_password"})
 
 
 def default_data_dir() -> Path:
@@ -74,6 +74,12 @@ class Settings:
     spaces_bucket: str = ""
     spaces_key: str = ""
     spaces_secret: str = ""
+
+    # Wi-Fi setup mode (see perch.network)
+    setup_after_s: float = 90.0  # offline this long, and the setup hotspot starts
+    setup_timeout_s: float = 900.0  # an idle setup hotspot closes after this, and Perch retries Wi-Fi
+    hotspot_password: str = "perchsetup"  # WPA2 password for the Perch-Setup-XXXX hotspot
+    setup_button_gpio: int | None = 27  # BCM pin of the setup button (hold 5 s); None if there's no button
 
     def tz(self) -> tzinfo | None:
         return ZoneInfo(self.timezone) if self.timezone else None
@@ -128,6 +134,8 @@ def coerce(name: str, value: Any) -> Any:
                 ZoneInfo(value)
             except (ZoneInfoNotFoundError, ValueError) as exc:
                 raise ValueError(f"Unknown time zone: {value}") from exc
+        if name == "hotspot_password" and not (8 <= len(value) <= 63 and value.isascii()):
+            raise ValueError("The hotspot password must be 8 to 63 plain characters (a WPA2 rule)")
         return value
     if base == "int":
         if isinstance(value, float) and value.is_integer():
