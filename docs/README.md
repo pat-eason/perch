@@ -1,6 +1,6 @@
 # Perch docs site
 
-The Perch website and user guide, built with [VitePress](https://vitepress.dev) and published to GitHub Pages at https://pat-eason.github.io/perch/. It's in the style of the Phyllo and Goober manuals: a landing page, then a guide with numbered screenshots.
+The Perch website and user guide, built with [VitePress](https://vitepress.dev) and published to GitHub Pages at https://perch.pateason.dev. It's in the style of the Phyllo and Goober manuals: a landing page, then a guide with numbered screenshots.
 
 ```bash
 cd docs
@@ -63,4 +63,4 @@ Re-run it whenever the dashboard changes, and commit the new pictures with the c
 
 ## Deploying
 
-`.github/workflows/docs.yml` builds and checks the site on every pull request, and publishes it to GitHub Pages on every push to `main` that changes the site, SHOPPING.md, ASSEMBLY.md or the dashboard's static files. It sets `PERCH_DOCS_URL` to the Pages address; locally the site is served from `/`. Pages is set to deploy from GitHub Actions under the repository's **Settings › Pages**.
+`.github/workflows/docs.yml` builds and checks the site on every pull request, and publishes it to GitHub Pages on every push to `main` that changes the site, SHOPPING.md, ASSEMBLY.md or the dashboard's static files. It sets `PERCH_DOCS_URL` to the site's address, https://perch.pateason.dev/, which the canonical links, the sitemap and the base path come from; locally the site is served from `/`. Pages is set to deploy from GitHub Actions under the repository's **Settings › Pages**, with `perch.pateason.dev` as its custom domain (a CNAME record at the DNS host points it to `pat-eason.github.io`). The old address, https://pat-eason.github.io/perch/, redirects there. If the domain ever changes, change it in both places together: a build for the wrong address loads without its styles.

@@ -14,7 +14,7 @@ The plan, parts list and milestones are in [SCOPE.md](SCOPE.md), and what to buy
 | ![A clip, with its details](docs/public/screenshots/readme-clip.webp)<br>**A clip**: watch it, download it, or step to the next | ![The Activity page](docs/public/screenshots/readme-activity.webp)<br>**Activity**: visits per day and by time of day |
 | ![The Camera page](docs/public/screenshots/readme-camera.webp)<br>**Camera**: live view, focus and the motion area | ![The Wi-Fi page](docs/public/screenshots/readme-wifi.webp)<br>**Wi-Fi**: join a network, or set Perch up from a phone |
 
-📖 **[Read the docs](https://pat-eason.github.io/perch/)**: how Perch works, every page of the dashboard with annotated screenshots, the shopping list, and the printable building instructions.
+📖 **[Read the docs](https://perch.pateason.dev)**: how Perch works, every page of the dashboard with annotated screenshots, the shopping list, and the printable building instructions.
 
 ## Status
 
@@ -102,7 +102,7 @@ From then on, any commit that changes `index.html` rebuilds the PDF from the sta
 
 ## Editing the docs site
 
-The docs at [pat-eason.github.io/perch](https://pat-eason.github.io/perch/) are a [VitePress](https://vitepress.dev) site in `docs/`. It is published by `.github/workflows/docs.yml` on every push to `main` that changes it. You need Node 22 or newer and pnpm:
+The docs at [perch.pateason.dev](https://perch.pateason.dev) are a [VitePress](https://vitepress.dev) site in `docs/`. It is published by `.github/workflows/docs.yml` on every push to `main` that changes it. You need Node 22 or newer and pnpm:
 
 ```bash
 cd docs && pnpm install && pnpm dev      # http://localhost:5173

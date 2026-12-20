@@ -5,7 +5,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type HeadConfig } from "vitepress";
 
-// PERCH_DOCS_URL is the full address the site is served from, such as https://pat-eason.github.io/perch/
+// PERCH_DOCS_URL is the full address the site is served from, such as https://perch.pateason.dev/ or https://you.github.io/perch/
 // (the Pages workflow sets it). Without it the site builds for "/", for `pnpm dev` and `pnpm preview`.
 const site = process.env["PERCH_DOCS_URL"]?.replace(/\/*$/, "/");
 const base = site ? new URL(site).pathname : "/";

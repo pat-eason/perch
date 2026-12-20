@@ -27,7 +27,7 @@ jobs:
       run:
         working-directory: docs
     env:
-      PERCH_DOCS_URL: https://pat-eason.github.io/perch/
+      PERCH_DOCS_URL: https://perch.pateason.dev/
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
