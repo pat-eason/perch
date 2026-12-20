@@ -84,10 +84,13 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 """
 
-# Numbered callouts over the page, in the style of the Phyllo manual: a magenta outline with a white
-# halo around each target, a numbered badge, and the rest of the page dimmed.
+# Numbered callouts over the page, in the style of the Phyllo manual: an outline with a white halo
+# around each target, a numbered badge, and the rest of the page dimmed. Outlines and badges use the
+# dashboard's own green-to-blue gradient (its --primary to --blue, as on the avatar and progress bar;
+# the docs' legend badges match). Both ends keep white numbers above WCAG AA contrast.
+INK = ("#13704d", "#1b5fb5")
 ANNOTATE = r"""
-(marks, dim) => {
+(marks, dim, ink) => {
   document.getElementById("guide-annotations")?.remove();
   const find = (m) => {
     const all = [...document.querySelectorAll(m.sel)].filter((e) => !m.text || e.textContent.includes(m.text));
@@ -117,16 +120,18 @@ ANNOTATE = r"""
     parent.append(n);
     return n;
   };
-  const ink = "#E8336D";
+  const defs = el("defs", {});
+  const grad = el("linearGradient", { id: "guide-ink", x1: 0, y1: 0, x2: 1, y2: 1 }, defs);
+  ink.forEach((c, i) => el("stop", { offset: i, "stop-color": c }, grad));
   if (dim) {
-    const mask = el("mask", { id: "guide-spot" }, el("defs", {}));
+    const mask = el("mask", { id: "guide-spot" }, defs);
     el("rect", { x: 0, y: 0, width: W, height: H, fill: "white" }, mask);
     for (const b of boxes) el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: b.rx, fill: "black" }, mask);
     el("rect", { x: 0, y: 0, width: W, height: H, fill: "rgba(12,20,17,0.38)", mask: "url(#guide-spot)" });
   }
   for (const b of boxes) {
-    el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: b.rx, fill: "none", stroke: "white", "stroke-width": 5 });
-    el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: b.rx, fill: "none", stroke: ink, "stroke-width": 2.5 });
+    el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: b.rx, fill: "none", stroke: "white", "stroke-width": 6 });
+    el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: b.rx, fill: "none", stroke: "url(#guide-ink)", "stroke-width": 3 });
   }
   const r = 13, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   for (const b of boxes) {
@@ -138,7 +143,7 @@ ANNOTATE = r"""
     const [x0, y0] = spots[b.badge];
     const cx = clamp(x0, r + 2, W - r - 2), cy = clamp(y0, r + 2, H - r - 2);
     el("circle", { cx, cy, r: r + 2, fill: "white" });
-    el("circle", { cx, cy, r, fill: ink });
+    el("circle", { cx, cy, r, fill: "url(#guide-ink)" });
     el("text", { x: cx, y: cy, fill: "white", "font-family": "Pontano Sans, system-ui, sans-serif",
                  "font-size": b.label.length > 1 ? 12 : 14, "font-weight": 700,
                  "text-anchor": "middle", "dominant-baseline": "central" }).textContent = b.label;
@@ -376,7 +381,7 @@ class Page:
     def annotate(self, marks: list[dict], dim: bool = True, pi: bool = True) -> None:
         if pi:
             self.eval(PI_READINGS)
-        self.eval(f"({ANNOTATE})({json.dumps(marks)}, {json.dumps(dim)})")
+        self.eval(f"({ANNOTATE})({json.dumps(marks)}, {json.dumps(dim)}, {json.dumps(INK)})")
 
     def clear(self) -> None:
         self.eval('document.getElementById("guide-annotations")?.remove()')

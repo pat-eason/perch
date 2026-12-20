@@ -40,7 +40,7 @@ Re-run it whenever the dashboard changes, and commit the new pictures with the c
 
 ## Writing pages
 
-- Number callouts in the order a reader's eye should move, then put the legend right under the picture, inside `<div class="callouts">` with blank lines around the list. Its numbers render as the same magenta badges as the picture's. A legend that carries on from an earlier one can start at `4.`.
+- Number callouts in the order a reader's eye should move, then put the legend right under the picture, inside `<div class="callouts">` with blank lines around the list. Its numbers render as the same green-to-blue badges as the picture's. A legend that carries on from an earlier one can start at `4.`.
 
   ```md
   ![The Camera page with six numbered parts](/screenshots/camera.webp)

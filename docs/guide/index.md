@@ -54,5 +54,5 @@ On the Pi, three small programs share the work. They never talk to each other di
 - **Using the dashboard?** Take the [tour](/guide/tour). Each page has its own section under *Using the dashboard*.
 
 ::: tip Reading the pictures
-Magenta numbers on a picture match the numbered list under it. The rest of the page is dimmed so you can see where to look. Click any picture to see it bigger.
+The green-and-blue numbers on a picture match the numbered list under it. The rest of the page is dimmed so you can see where to look. Click any picture to see it bigger.
 :::

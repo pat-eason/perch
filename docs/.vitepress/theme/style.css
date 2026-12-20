@@ -66,8 +66,9 @@
   --perch-shadow: 0 1px 1px rgb(var(--perch-shadow-c) / 0.05), 0 2px 4px rgb(var(--perch-shadow-c) / 0.05),
     0 6px 14px rgb(var(--perch-shadow-c) / 0.06), 0 14px 32px rgb(var(--perch-shadow-c) / 0.06);
 
-  /* The screenshots' callout magenta, a shade darker so white numbers pass WCAG AA. */
-  --perch-callout: #d81f5d;
+  /* The screenshots' callout badges: the dashboard's green-to-blue gradient (INK in capture.py).
+     White numbers pass WCAG AA at both ends. The same in light and dark, to match the pictures. */
+  --perch-callout: linear-gradient(135deg, #13704d, #1b5fb5);
 
   --vp-home-hero-name-color: var(--vp-c-text-1);
   --vp-nav-logo-height: 30px;
@@ -183,7 +184,7 @@
   margin: 0 0 8px;
 }
 
-/* Numbered legends under a callout screenshot: the same magenta badges as the picture. */
+/* Numbered legends under a callout screenshot: the same green-to-blue badges as the picture. */
 .vp-doc .callouts ol {
   list-style: none;
   padding-left: 0;
