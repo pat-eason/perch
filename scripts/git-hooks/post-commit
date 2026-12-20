@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Tidies up after pre-commit when you commit with paths (git commit -- file).
+# Git then builds the commit from a temporary index, so the PDF that
+# pre-commit added reaches the commit but not your real index, and
+# `git status` would show it as changed. If the PDF on disk is the one just
+# committed, point the index back at it.
+set -euo pipefail
+
+pdf=docs/assembly/perch-assembly.pdf
+
+committed=$(git rev-parse -q --verify "HEAD:$pdf") || exit 0
+staged=$(git rev-parse -q --verify ":$pdf" || true)
+[[ "$staged" == "$committed" ]] && exit 0
+on_disk=$(git hash-object -- "$pdf" 2>/dev/null || true)
+[[ "$on_disk" == "$committed" ]] || exit 0
+git reset -q -- "$pdf"

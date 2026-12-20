@@ -2,7 +2,10 @@
 # Render the picture instructions (docs/assembly/index.html) to
 # docs/assembly/perch-assembly.pdf with a headless Chromium-based browser.
 #
-#   ./scripts/build-docs-pdf.sh
+#   ./scripts/build-docs-pdf.sh [source.html [out.pdf]]
+#
+# The pre-commit hook (scripts/git-hooks/pre-commit) passes a copy of the
+# staged index.html as the source.
 #
 # The browser is the first of: $CHROME; Google Chrome, Chromium or Microsoft
 # Edge in /Applications; google-chrome, chromium or chromium-browser on the
@@ -12,8 +15,9 @@
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
-src="$repo/docs/assembly/index.html"
-out="$repo/docs/assembly/perch-assembly.pdf"
+src="${1:-$repo/docs/assembly/index.html}"
+out="${2:-$repo/docs/assembly/perch-assembly.pdf}"
+src=$(cd "$(dirname "$src")" && pwd)/$(basename "$src")
 
 find_browser() {
   if [[ -n "${CHROME:-}" ]]; then echo "$CHROME"; return; fi

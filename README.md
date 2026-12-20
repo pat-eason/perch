@@ -37,6 +37,8 @@ Open http://127.0.0.1:8080 and log in with `perchAdmin` / `perchPassword`. A bir
 
 The **Camera** tab shows a live view. In the simulator, the focus slider blurs the picture as it would on the Pi: it's sharp at about 12 cm (8.5), where the assembly guide puts the perch. Drag across the picture to set the motion area.
 
+**Light and dark:** The dashboard follows your phone or computer's light or dark setting. To choose one yourself, open the menu under your initial (top right), or the Account page, and pick **Light**, **Dark** or **System**. The choice is kept in that browser only, in `localStorage`, and applied before the page draws, so there's no flash.
+
 Simulator options:
 
 | Option | What it does |
@@ -73,6 +75,16 @@ curl -i -H "Host: captive.apple.com" http://127.0.0.1:8080/hotspot-detect.html
 There are two end-to-end tests:
 - **A bird visit:** a simulated bird becomes a playable H.264 file on disk, is uploaded to the local S3 server, and is listed and playable in the dashboard.
 - **A Wi-Fi outage:** the home router goes down during a visit, Perch starts setup mode, a phone's captive-portal check lands on the Wi-Fi page, Perch rejoins through it, and the waiting clip uploads.
+
+## Editing the picture instructions
+
+`docs/assembly/index.html` is the source of the picture instructions, and `docs/assembly/perch-assembly.pdf` is printed from it by `./scripts/build-docs-pdf.sh` (needs Chrome or Chromium). Turn on the repository's git hooks once per clone:
+
+```bash
+git config core.hooksPath scripts/git-hooks
+```
+
+From then on, any commit that changes `index.html` rebuilds the PDF from the staged copy and commits it too. If no browser is found, the commit stops and says why; `git commit --no-verify` skips the hook.
 
 ## Commands
 
@@ -168,4 +180,6 @@ src/perch/
   db.py        SQLite schema and migrations
 tests/         unit tests, a fake Picamera2, and the end-to-end test
 deploy/        systemd units, the polkit rule and captive-portal DNS setting
+docs/assembly/ picture instructions: index.html and the PDF printed from it
+scripts/       build-docs-pdf.sh and the git hooks that keep the PDF in step
 ```

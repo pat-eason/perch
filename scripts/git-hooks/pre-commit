@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# When a commit changes docs/assembly/index.html, rebuild
+# docs/assembly/perch-assembly.pdf and add it to the same commit, so the
+# PDF never falls behind the HTML.
+#
+# Switch it on once per clone:
+#   git config core.hooksPath scripts/git-hooks
+#
+# The PDF is printed from the staged copy of index.html, so edits you haven't
+# staged don't end up in it. It needs Chrome or Chromium (see
+# scripts/build-docs-pdf.sh). To skip it for one commit: git commit --no-verify
+set -euo pipefail
+
+html=docs/assembly/index.html
+pdf=docs/assembly/perch-assembly.pdf
+
+# Nothing to do unless this commit adds or changes the HTML.
+if [[ -z "$(git diff --cached --name-only --diff-filter=AM -- "$html")" ]]; then
+  exit 0
+fi
+
+repo=$(git rev-parse --show-toplevel)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+git show ":$html" > "$tmp/index.html"
+
+echo "pre-commit: $html changed, so rebuilding $pdf from the staged copy"
+if ! "$repo/scripts/build-docs-pdf.sh" "$tmp/index.html" "$repo/$pdf"; then
+  echo "pre-commit: the PDF couldn't be built, so nothing was committed." >&2
+  echo "  Install Chrome or Chromium (or set CHROME=/path/to/browser) and commit again," >&2
+  echo "  or commit with --no-verify and run ./scripts/build-docs-pdf.sh later." >&2
+  exit 1
+fi
+git add -- "$pdf"
