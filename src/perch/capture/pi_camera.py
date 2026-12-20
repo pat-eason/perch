@@ -86,7 +86,7 @@ class PiCamera(Camera):
         self.picam2.start_recording(self._encoder, self._circular)
         self._started_at = time.time()
         self._next_due = time.monotonic()
-        self._apply_focus()
+        self._apply_focus(self.settings.lens_position)
         log.info(
             "Pi camera: %dx%d at %d fps, %.1f Mbps; motion stream %dx%d",
             *self.main_size,
@@ -95,17 +95,19 @@ class PiCamera(Camera):
             *self.lores_size,
         )
 
-    def _apply_focus(self) -> None:
+    def _apply_focus(self, lens_position: float | None) -> None:
         if "AfMode" not in self.picam2.camera_controls:
             return  # fixed-focus camera
         from libcamera import controls
 
-        if self.settings.lens_position is None:
+        if lens_position is None:
             self.picam2.set_controls({"AfMode": controls.AfModeEnum.Continuous})
         else:
-            self.picam2.set_controls(
-                {"AfMode": controls.AfModeEnum.Manual, "LensPosition": self.settings.lens_position}
-            )
+            self.picam2.set_controls({"AfMode": controls.AfModeEnum.Manual, "LensPosition": lens_position})
+
+    def set_focus(self, lens_position: float | None) -> None:
+        self._apply_focus(lens_position)
+        log.info("Focus: %s", "auto" if lens_position is None else f"{lens_position:g} dioptres")
 
     def read_motion_frame(self) -> np.ndarray:
         # The camera runs at full frame rate; motion detection only needs motion_fps.

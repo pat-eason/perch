@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import shutil
 import threading
 import time
@@ -13,6 +14,13 @@ import numpy as np
 from PIL import Image
 
 from .. import __version__, system
+from ..camera_link import (
+    PREVIEW_EVERY_S,
+    PREVIEW_FILE,
+    SETTINGS_CHECK_S,
+    preview_wanted,
+    settings_fingerprint,
+)
 from ..clips import (
     CLIP_FILE,
     META_FILE,
@@ -26,7 +34,7 @@ from ..clips import (
     reconcile,
 )
 from ..db import connect
-from ..settings import Settings
+from ..settings import Settings, load_settings
 from .camera import Camera
 from .motion import MotionDetector
 from .recorder import ClipRecorder
@@ -35,6 +43,7 @@ log = logging.getLogger(__name__)
 
 THUMB_WIDTH = 640
 SNAPSHOT_DELAY_S = 1.5  # by then the bird has usually landed
+FOCUS_SETTLE_S = 1.5  # ignore motion this long after the focus changes
 
 
 def save_thumbnail(rgb: np.ndarray, path: Path, width: int = THUMB_WIDTH) -> None:
@@ -69,6 +78,68 @@ class CaptureService:
         self._peak_score = 0.0
         self._snapshot: np.ndarray | None = None
         self._snapshot_due: float | None = None
+        self.preview_file = storage.root / PREVIEW_FILE
+        self._preview_checked = 0.0
+        self._preview_on = False
+        self._preview_written = 0.0
+        self._settings_checked = 0.0
+        self._settings_seen: tuple[int, float, float] | None = None
+        self._pending_settings: Settings | None = None
+        self._settle_until = 0.0
+
+    # Settings changed from the dashboard (focus, motion area, sensitivity) apply without a
+    # restart. They wait for the current clip to finish, so a clip isn't refocused halfway.
+    RESTART_FIELDS = (
+        "video_width",
+        "video_height",
+        "framerate",
+        "bitrate",
+        "motion_width",
+        "motion_height",
+        "motion_fps",
+        "pre_roll_s",
+    )
+
+    def _check_settings(self, conn, now: float) -> None:
+        if now - self._settings_checked >= SETTINGS_CHECK_S:
+            self._settings_checked = now
+            seen = settings_fingerprint(conn)
+            if self._settings_seen is None:
+                self._settings_seen = seen  # what we started with
+            elif seen != self._settings_seen:
+                self._settings_seen = seen
+                self._pending_settings = load_settings(conn)
+        if self._pending_settings is not None and not self.recording:
+            self.apply_settings(self._pending_settings)
+            self._pending_settings = None
+
+    def apply_settings(self, new: Settings) -> None:
+        old, self.settings = self.settings, new
+        self.detector = MotionDetector.from_settings(new)
+        self.recorder = ClipRecorder.from_settings(new)
+        if new.lens_position != old.lens_position:
+            self.camera.set_focus(new.lens_position)
+            # The lens takes a moment to move, and the picture changes while it does.
+            self._settle_until = time.time() + FOCUS_SETTLE_S
+        changed = [name for name in self.RESTART_FIELDS if getattr(new, name) != getattr(old, name)]
+        if changed:
+            log.warning("%s changed: restart perch-capture to apply", ", ".join(changed))
+        log.info("Applied new settings")
+
+    def _write_preview(self, now: float) -> None:
+        """While the dashboard's Camera page is open, keep a recent picture for it."""
+        if now - self._preview_checked >= PREVIEW_EVERY_S:
+            self._preview_checked = now
+            self._preview_on = preview_wanted(self.storage.root, now)
+        if not self._preview_on or now - self._preview_written < PREVIEW_EVERY_S:
+            return
+        self._preview_written = now
+        tmp = self.preview_file.with_name(self.preview_file.name + ".tmp")
+        try:
+            save_thumbnail(self.camera.snapshot(), tmp)
+            os.replace(tmp, self.preview_file)
+        except OSError as exc:
+            log.warning("Couldn't write the preview: %s", exc)
 
     @property
     def recording(self) -> bool:
@@ -79,6 +150,7 @@ class CaptureService:
         conn = connect(self.db_file)
         try:
             reconcile(conn, self.storage)
+            self._settings_seen = settings_fingerprint(conn)
             self.camera.start()
             log.info("Capture running (%s camera)", self.camera.backend)
             while not self.stop.is_set():
@@ -86,6 +158,9 @@ class CaptureService:
                 self.frames_seen += 1
                 now = time.time()
                 score, motion = self.detector.update(frame)
+                if now < self._settle_until:
+                    self.detector.reset()  # keep learning the new picture; it isn't motion
+                    score, motion = 0.0, False
                 decision = self.recorder.update(now, motion)
                 if decision.stop:
                     self._finish(conn, keep=decision.keep, ended=now)
@@ -96,12 +171,15 @@ class CaptureService:
                     if self._snapshot_due is not None and now >= self._snapshot_due:
                         self._snapshot = self.camera.snapshot()
                         self._snapshot_due = None
+                self._check_settings(conn, now)
+                self._write_preview(now)
         finally:
             try:
                 if self.recording:
                     decision = self.recorder.finish()
                     self._finish(conn, keep=decision.keep, ended=time.time())
             finally:
+                self.preview_file.unlink(missing_ok=True)  # an old picture isn't a live view
                 self.camera.close()
                 conn.close()
                 log.info("Capture stopped: %d clip(s) saved", self.clips_saved)

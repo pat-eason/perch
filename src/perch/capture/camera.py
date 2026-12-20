@@ -41,6 +41,12 @@ class Camera(ABC):
     def close(self) -> None:
         """Stop streaming and release the camera."""
 
+    def set_focus(self, lens_position: float | None) -> None:
+        """Change focus while running: dioptres (1 / distance in metres), or None for autofocus.
+
+        Cameras without focus control ignore it.
+        """
+
     def describe(self) -> dict[str, Any]:
         """Camera details for a clip's meta.json."""
         return {"backend": self.backend}

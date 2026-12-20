@@ -77,3 +77,13 @@ def test_yuv_to_rgb_colours(stride):
     grey = yuv420_to_rgb(_i420(320, 180, 128, 128, 128, stride), 320, 180, step=2)
     assert grey.shape == (90, 160, 3)
     assert np.allclose(grey, 128, atol=1)
+
+
+def test_focus_changes_while_running(pi_camera):
+    cam = pi_camera()
+    cam.start()
+    cam.set_focus(6.5)
+    assert fake_picamera2.calls[-1] == ("set_controls", {"AfMode": "Manual", "LensPosition": 6.5})
+    cam.set_focus(None)
+    assert fake_picamera2.calls[-1] == ("set_controls", {"AfMode": "Continuous"})
+    cam.close()

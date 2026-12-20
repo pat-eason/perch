@@ -30,6 +30,8 @@ log = logging.getLogger(__name__)
 WIDTH, HEIGHT = 640, 360
 PERCH_Y = int(HEIGHT * 0.62)
 FLY_S = 0.8  # seconds to fly in or out
+SIM_FOCUS_DIOPTRES = 8.5  # the simulated perch is about 12 cm from the lens, as in the feeder, so this is sharp
+MAX_BLUR = 6
 
 # (name, body colour, head colour). Only for looks: the simulator doesn't fake species ID.
 BIRDS = [
@@ -100,6 +102,27 @@ def _fill_ellipse(img: np.ndarray, cx: float, cy: float, rx: float, ry: float, c
     img[y0:y1, x0:x1][mask] = color
 
 
+def _box_blur(img: np.ndarray, radius: int) -> np.ndarray:
+    """A quick separable box blur, so the focus setting visibly does something in the simulator."""
+    if radius <= 0:
+        return img
+    k = 2 * radius + 1
+    out = img.astype(np.float32)
+    for axis in (0, 1):
+        a = np.moveaxis(out, axis, 0)
+        padded = np.concatenate([np.repeat(a[:1], radius + 1, axis=0), a, np.repeat(a[-1:], radius, axis=0)])
+        sums = np.cumsum(padded, axis=0)
+        out = np.moveaxis((sums[k:] - sums[:-k]) / k, 0, axis)
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def defocus_radius(lens_position: float | None) -> int:
+    """How blurred the simulated picture is at a focus setting: 0 at the perch or with autofocus."""
+    if lens_position is None:
+        return 0
+    return min(MAX_BLUR, round(abs(lens_position - SIM_FOCUS_DIOPTRES) * 1.5))
+
+
 def _background() -> np.ndarray:
     y = np.linspace(0.0, 1.0, HEIGHT, dtype=np.float32)[:, None, None]
     sky = np.array([120, 180, 230], np.float32) + (np.array([205, 228, 242], np.float32) - [120, 180, 230]) * y
@@ -126,6 +149,7 @@ class SimCamera(Camera):
     ):
         self.fps = fps
         self.pre_roll_s = settings.pre_roll_s
+        self.lens_position = settings.lens_position
         self.bird_interval_s = bird_interval_s if bird_interval_s and bird_interval_s > 0 else None
         self.video = Path(video) if video else None
         self.codec = pick_codec()
@@ -212,7 +236,7 @@ class SimCamera(Camera):
             _fill_ellipse(img, x, y, s * 1.35, s, bird.body)
             _fill_ellipse(img, x + facing * s * 1.1, y - s * 0.65, s * 0.62, s * 0.62, bird.head)
             _fill_ellipse(img, x + facing * s * 1.75, y - s * 0.6, s * 0.28, s * 0.14, (235, 150, 40))  # beak
-        return img
+        return _box_blur(img, defocus_radius(self.lens_position))
 
     # -- Camera interface ----------------------------------------------------
 
@@ -289,6 +313,10 @@ class SimCamera(Camera):
 
     def snapshot(self) -> np.ndarray:
         return self._latest.copy()
+
+    def set_focus(self, lens_position: float | None) -> None:
+        self.lens_position = lens_position
+        log.info("Simulated focus: %s", "auto" if lens_position is None else f"{lens_position:g} dioptres")
 
     def close(self) -> None:
         self.stop_recording()

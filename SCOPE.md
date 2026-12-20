@@ -249,7 +249,15 @@ The dashboard is served over HTTP on the home network at `http://perch.local`, u
 | Activity | Visits per hour and day, species counts, first and last seen |
 | Metrics | CPU temperature, load, memory, disk, Wi-Fi signal, undervoltage, upload and ID queue depth, enclosure temperature and humidity |
 | Power | Battery voltage and estimated charge, solar watts, energy in and out today, power mode, next shutdown and wake times |
-| Settings | Motion sensitivity and region, video quality, clip timing, power schedule and modes, location and time zone, retention, Spaces credentials, Wi-Fi, password |
+| Camera | Live view, focus, motion area and sensitivity. Built. |
+| Settings | Video quality, clip timing, power schedule and modes, location and time zone, retention, Spaces credentials, Wi-Fi, password |
+
+**Camera page:**
+
+- **Who owns the camera:** perch-capture owns it, so the dashboard can't take pictures itself. While the Camera page is open, the dashboard keeps touching a request file in the data folder. Capture then writes `preview.jpg` about once a second, and stops 15 s after the page closes, to spare the SD card.
+- **Live settings:** The capture service checks the `config` table every 2 s. Changes apply between clips, so a clip is never refocused halfway: a new motion detector and clip timing, and the new focus through `LensPosition`. Motion is ignored for 1.5 s while the lens moves. Video size, frame rate, bitrate and pre-roll still need a restart of perch-capture.
+- **Focus:** A slider from 0 to 12 dioptres, saved as you drag. The page shows it as a distance (100 ÷ dioptres, in cm), with an Autofocus switch.
+- **Motion area:** Drag a box on the live view. It's saved as fractions of the frame, so it works at any preview size.
 
 Login:
 
@@ -347,7 +355,7 @@ The test suite includes an end-to-end test of the same wiring: a simulated bird 
 | 8 | Polish: activity charts, settings UI, config backup, updates | |
 
 **Progress as of 2026-12-19:**
-- **Built and tested on the Mac in the simulator:** milestones 1–3 (capture, dashboard, uploader), plus basic Activity and System pages.
+- **Built and tested on the Mac in the simulator:** milestones 1–3 (capture, dashboard, uploader), plus basic Activity and System pages, and the Camera page (live view, focus, motion area).
 - **Pi camera backend:** written and tested against a fake Picamera2, but not yet run on hardware.
 - **Milestone 4 (Wi-Fi setup mode):** built and tested in the simulator, which has pretend networks and routers you can switch off. The NetworkManager backend is tested against a fake `nmcli`.
 - **Still to do for 1–4:** each "done when" check on the real hardware, starting with milestone 0 on the 3B. For milestone 4, first check whether the Pi's radio can scan while it's a hotspot, and that iPhones and Android phones open the setup page by themselves.

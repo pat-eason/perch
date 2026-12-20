@@ -17,16 +17,17 @@ from urllib.parse import quote, urlparse, urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .. import __version__, spaces, system
+from ..camera_link import PREVIEW_FILE, PREVIEW_FRESH_S, request_preview
 from ..clips import CLIP_FILES, CONTENT_TYPES, META_FILE, Storage, count_clips, delete_clip, get_clip, is_valid_name, list_clips
 from ..db import connect, db_path
 from ..network import NetworkService
-from ..settings import Settings, load_settings, save_settings
+from ..settings import Settings, coerce, load_settings, save_settings
 from .auth import (
     DEFAULT_PASSWORD,
     MIN_PASSWORD_LENGTH,
@@ -47,6 +48,9 @@ HERE = Path(__file__).parent
 COOKIE = "perch_session"
 PAGE_SIZE = 48
 TIME_FMT = "%b %-d, %Y, %-I:%M:%S %p"
+FOCUS_MAX = 12.0  # dioptres: about 8 cm, a little closer than the feeder's perch (about 12 cm, 8.5)
+SENSITIVITY_MIN, SENSITIVITY_MAX = 0.2, 10.0  # percent of the motion area
+TRIGGER_MIN, TRIGGER_MAX = 1, 10
 # Checked when a username doesn't exist, so a wrong username takes as long as a wrong password.
 _DUMMY_HASH = hash_password("not-a-real-password")
 
@@ -98,6 +102,29 @@ def valid_wifi_password(password: str) -> bool:
     if len(password) == 64:
         return all(c in "0123456789abcdefABCDEF" for c in password)
     return 8 <= len(password) <= 63
+
+
+def focus_distance(lens_position: float | None) -> str:
+    """A focus setting in words: dioptres are 1 / distance in metres."""
+    if lens_position is None:
+        return "autofocus"
+    if lens_position <= 0.05:
+        return "far away"
+    cm = 100 / lens_position
+    return f"about {cm / 100:.1f} m" if cm >= 100 else f"about {cm:.0f} cm"
+
+
+def parse_region(raw: str) -> list[float] | None:
+    """The motion area from the Camera page: "x,y,width,height" as fractions, or blank for the whole frame."""
+    raw = raw.strip()
+    if not raw:
+        return None
+    try:
+        x, y, w, h = (round(float(part), 4) for part in raw.split(","))
+    except ValueError as exc:
+        raise ValueError("The motion area must be four numbers.") from exc
+    # Rounding can push the far edge a hair past the frame.
+    return coerce("motion_region", [x, y, min(w, 1 - x), min(h, 1 - y)])
 
 
 def safe_next(target: str | None) -> str:
@@ -507,6 +534,103 @@ def create_app(
             data_dir=str(data_dir),
             settings_table=settings.public_dict(),
         )
+
+    # -- camera -------------------------------------------------------------------
+
+    def camera_view(
+        request: Request,
+        conn: sqlite3.Connection,
+        user: sqlite3.Row,
+        *,
+        status: int = 200,
+        error: str | None = None,
+        message: str | None = None,
+    ) -> Response:
+        settings = load_settings(conn)
+        return render(
+            request,
+            "camera.html",
+            user=user,
+            settings=settings,
+            nav="camera",
+            status=status,
+            error=error,
+            message=message,
+            focus_max=FOCUS_MAX,
+            focus_label=focus_distance(settings.lens_position),
+            region=settings.motion_region,
+            sensitivity=round(settings.motion_area_threshold * 100, 2),
+            sensitivity_range=(SENSITIVITY_MIN, SENSITIVITY_MAX),
+            trigger_range=(TRIGGER_MIN, TRIGGER_MAX),
+        )
+
+    @app.get("/camera", response_class=HTMLResponse)
+    def camera_page(
+        request: Request, user: sqlite3.Row = Depends(current_user), conn: sqlite3.Connection = Depends(get_conn)
+    ) -> Response:
+        return camera_view(request, conn, user)
+
+    @app.get("/camera/preview.jpg")
+    def camera_preview(user: sqlite3.Row = Depends(current_user)) -> Response:
+        # Asking is what keeps the capture service writing previews; it stops soon after.
+        request_preview(data_dir)
+        path = data_dir / PREVIEW_FILE
+        try:
+            fresh = time.time() - path.stat().st_mtime < PREVIEW_FRESH_S
+            image = path.read_bytes() if fresh else None
+        except OSError:
+            image = None
+        if not image:
+            return Response(status_code=404, headers={"Cache-Control": "no-store"})
+        return Response(image, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+    @app.post("/camera/focus")
+    def camera_focus(
+        mode: str = Form("fixed"),
+        lens_position: str = Form(""),
+        user: sqlite3.Row = Depends(current_user),
+        conn: sqlite3.Connection = Depends(get_conn),
+    ) -> Response:
+        value: float | None = None
+        if mode != "auto":
+            try:
+                value = round(float(lens_position), 2)
+            except ValueError:
+                value = math.nan
+            if not 0 <= value <= FOCUS_MAX:
+                return JSONResponse({"error": f"Focus must be from 0 to {FOCUS_MAX:g}."}, status_code=400)
+        save_settings(conn, {"lens_position": value})
+        return JSONResponse({"lens_position": value, "label": focus_distance(value)})
+
+    @app.post("/camera")
+    def camera_save(
+        request: Request,
+        region: str = Form(""),
+        sensitivity: str = Form(""),
+        trigger_frames: str = Form(""),
+        user: sqlite3.Row = Depends(current_user),
+        conn: sqlite3.Connection = Depends(get_conn),
+    ) -> Response:
+        try:
+            changes: dict[str, Any] = {"motion_region": parse_region(region)}
+            try:
+                percent = float(sensitivity)
+            except ValueError:
+                percent = math.nan
+            if not SENSITIVITY_MIN <= percent <= SENSITIVITY_MAX:
+                raise ValueError(f"Sensitivity must be from {SENSITIVITY_MIN:g}% to {SENSITIVITY_MAX:g}%.")
+            changes["motion_area_threshold"] = round(percent / 100, 5)
+            try:
+                frames = int(trigger_frames)
+            except ValueError:
+                frames = 0
+            if not TRIGGER_MIN <= frames <= TRIGGER_MAX:
+                raise ValueError(f"Frames in a row must be a whole number from {TRIGGER_MIN} to {TRIGGER_MAX}.")
+            changes["motion_trigger_frames"] = frames
+            save_settings(conn, changes)
+        except ValueError as exc:
+            return camera_view(request, conn, user, status=400, error=str(exc))
+        return camera_view(request, conn, user, message="Saved. The camera picks it up within a few seconds.")
 
     # -- account ------------------------------------------------------------------
 

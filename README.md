@@ -14,7 +14,8 @@ The plan, parts list and milestones are in [SCOPE.md](SCOPE.md).
 | Wi-Fi: watchdog, setup hotspot, captive portal, Wi-Fi page | Built, tested with simulated Wi-Fi |
 | Raspberry Pi camera backend (Picamera2) | Written and tested against a fake Picamera2; **not yet run on hardware** |
 | NetworkManager Wi-Fi backend and setup button | Written and tested against a fake `nmcli`; **not yet run on hardware** |
-| Species ID, power manager, settings page | Not started |
+| Camera page: live view, focus, motion area; settings apply without a restart | Built, tested in the simulator; focus control **not yet run on hardware** |
+| Species ID, power manager, the rest of the settings page | Not started |
 
 ## Run it on your computer
 
@@ -32,6 +33,8 @@ python3 -m venv .venv
 ```
 
 Open http://127.0.0.1:8080 and log in with `perchAdmin` / `perchPassword`. A bird arrives about every 45 seconds, or press **Send a bird** for one now. Its clip shows up when the bird leaves.
+
+The **Camera** tab shows a live view. In the simulator, the focus slider blurs the picture as it would on the Pi: it's sharp at about 12 cm (8.5), where the assembly guide puts the perch. Drag across the picture to set the motion area.
 
 Simulator options:
 
@@ -79,8 +82,10 @@ There are two end-to-end tests:
 | `perch uploader` | The uploader service |
 | `perch web [--port 80] [--network nm]` | The dashboard. With `--network nm`, it also runs the Wi-Fi watchdog and setup mode through NetworkManager, as on the Pi. |
 | `perch settings` | Show current settings |
-| `perch set NAME VALUE` | Change a setting, e.g. `perch set post_roll_s 4` or `perch set timezone America/Chicago` |
+| `perch set NAME VALUE` | Change a setting, e.g. `perch set post_roll_s 4` or `perch set timezone America/Chicago`. Focus and the motion area are easier on the dashboard's Camera page. |
 | `perch reset-password` | Restore the default dashboard login |
+
+The capture service picks up changed settings within a few seconds, between clips, with no restart. Video size, frame rate, bitrate and pre-roll are the exception: restart `perch-capture` after changing those.
 
 All commands take `--data-dir`. The default is `$PERCH_DATA_DIR`, or `/var/lib/perch` if that isn't set. To use the commands against the simulator's data, add `--data-dir var/sim`.
 
