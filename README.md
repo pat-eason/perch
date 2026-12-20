@@ -135,21 +135,22 @@ Each clip gets a folder named `YYYYMMDD_HHMMSS-HHMMSS`: the start date and time,
 
 ## On the Raspberry Pi (milestone 0, not yet tried)
 
+Flash Raspberry Pi OS Lite (64-bit) with SSH on, as in [ASSEMBLY.md](ASSEMBLY.md#1-bench-test-the-pi-and-camera). Then, from this folder on your computer:
+
 ```bash
-sudo apt install -y python3-picamera2 python3-venv
-sudo useradd --system --home /var/lib/perch --groups video perch
-sudo mkdir -p /opt/perch /var/lib/perch && sudo chown perch: /var/lib/perch
-# copy this repository to /opt/perch, then:
-sudo python3 -m venv --system-site-packages /opt/perch/.venv   # so Picamera2 is importable
-sudo /opt/perch/.venv/bin/pip install -e /opt/perch
-sudo cp /opt/perch/deploy/systemd/*.service /etc/systemd/system/
-sudo cp /opt/perch/deploy/polkit/50-perch.rules /etc/polkit-1/rules.d/                  # lets perch manage Wi-Fi
-sudo cp /opt/perch/deploy/NetworkManager/dnsmasq-shared.d/perch-captive.conf \
-        /etc/NetworkManager/dnsmasq-shared.d/                                           # captive portal DNS
-sudo systemctl enable --now perch-capture perch-uploader perch-web
+./deploy/push.sh <you>@perch.local
 ```
 
-Then open `http://<pi address>/`.
+That copies the repository to the Pi and runs [deploy/install.sh](deploy/install.sh) there. Add `--with-wittypi` to also run UUGear's Witty Pi 4 installer. The installer:
+- installs the apt packages (Picamera2, GPIO, I2C tools) and turns on I2C and the serial port's hardware,
+- creates the `perch` user and `/var/lib/perch`,
+- copies the code to `/opt/perch` and installs it in a venv there,
+- installs the systemd services, the polkit rule that lets Perch manage Wi-Fi, and the captive-portal DNS file,
+- restarts the services and checks that the dashboard answers.
+
+Run the same command again to update the Pi after changing the code. On the Pi itself, `sudo ./deploy/install.sh` from a copy of the repository does the same.
+
+Then open `http://perch.local/`.
 
 ## Layout
 
