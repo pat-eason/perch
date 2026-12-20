@@ -4,6 +4,18 @@ A DIY smart bird-feeder camera for Raspberry Pi, in the spirit of the Birdbuddy 
 
 The plan, parts list and milestones are in [SCOPE.md](SCOPE.md), and what to buy is in [SHOPPING.md](SHOPPING.md). To build the hardware, follow the [picture instructions](docs/assembly/perch-assembly.pdf) (PDF; source: [docs/assembly/index.html](docs/assembly/index.html)) for the woodwork and fitting, and [ASSEMBLY.md](ASSEMBLY.md) for the bench tests and settings.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/guide/screenshots/readme-clips-dark.webp">
+  <img src="docs/guide/screenshots/readme-clips-light.webp" alt="The Perch dashboard: today's bird visits as a grid of clips">
+</picture>
+
+| | |
+|---|---|
+| ![A clip, with its details](docs/guide/screenshots/readme-clip.webp)<br>**A clip**: watch it, download it, or step to the next | ![The Activity page](docs/guide/screenshots/readme-activity.webp)<br>**Activity**: visits per day and by time of day |
+| ![The Camera page](docs/guide/screenshots/readme-camera.webp)<br>**Camera**: live view, focus and the motion area | ![The Wi-Fi page](docs/guide/screenshots/readme-wifi.webp)<br>**Wi-Fi**: join a network, or set Perch up from a phone |
+
+📖 **[Read the user guide](docs/guide/README.md)**: every page of the dashboard, with annotated screenshots.
+
 ## Status
 
 | Piece | State |
