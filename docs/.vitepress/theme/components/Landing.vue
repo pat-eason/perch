@@ -3,6 +3,11 @@ import { withBase } from "vitepress";
 import sprite from "../../../../src/perch/web/static/icons.svg?url";
 import HeroSky from "./HeroSky.vue";
 
+// A screenshot's address with its content hash (worked out in config.ts), so a retaken picture is
+// never shown from a stale cache.
+declare const __PERCH_SHOTS__: Record<string, string>;
+const shot = (src: string) => withBase(__PERCH_SHOTS__[src] ? `${src}?v=${__PERCH_SHOTS__[src]}` : src);
+
 const icon = (name: string) => `${sprite}#${name}`;
 
 const what = [
@@ -77,8 +82,8 @@ const screens = [
         </p>
       </div>
       <div class="hero-shot">
-        <img class="light-only" :src="withBase('/screenshots/readme-clips-light.webp')" width="2560" height="1600" alt="The Perch dashboard: today's bird visits as a grid of clips" />
-        <img class="dark-only" :src="withBase('/screenshots/readme-clips-dark.webp')" width="2560" height="1600" alt="The Perch dashboard in its dark theme: today's bird visits as a grid of clips" />
+        <img class="light-only" :src="shot('/screenshots/readme-clips-light.webp')" width="2560" height="1600" alt="The Perch dashboard: today's bird visits as a grid of clips" />
+        <img class="dark-only" :src="shot('/screenshots/readme-clips-dark.webp')" width="2560" height="1600" alt="The Perch dashboard in its dark theme: today's bird visits as a grid of clips" />
       </div>
     </section>
 
@@ -129,7 +134,7 @@ const screens = [
           <a class="text-link" :href="withBase('/build/')">What it takes to build one</a>
         </div>
         <a class="cover" :href="withBase('/build/instructions')">
-          <img :src="withBase('/screenshots/instructions-cover.webp')" width="1800" height="994" loading="lazy" alt="The cover of Perch's picture instructions: a drawing of the gabled feeder house with solar panels on its roof" />
+          <img :src="shot('/screenshots/instructions-cover.webp')" width="1800" height="994" loading="lazy" alt="The cover of Perch's picture instructions: a drawing of the gabled feeder house with solar panels on its roof" />
         </a>
       </div>
     </section>
@@ -140,7 +145,7 @@ const screens = [
         <p class="lede">Made for a phone in one hand. It follows your light or dark setting, and works the same on a laptop.</p>
         <div class="screens">
           <a v-for="s in screens" :key="s.src" class="screen" :href="withBase(s.link)">
-            <img :src="withBase(s.src)" width="2560" height="1600" loading="lazy" :alt="`The ${s.title} page`" />
+            <img :src="shot(s.src)" width="2560" height="1600" loading="lazy" :alt="`The ${s.title} page`" />
             <span class="screen-title">{{ s.title }}</span>
             <span class="screen-text">{{ s.text }}</span>
           </a>
@@ -189,8 +194,7 @@ const screens = [
           against stand-ins, but haven't run on a real Pi yet, and nobody has built the feeder. Species ID and the power manager come next.
         </p>
         <div class="ctas left">
-          <a class="btn brand" :href="withBase('/reference/status')">What works today</a>
-          <a class="btn" href="https://github.com/pat-eason/perch">The code on GitHub</a>
+          <a class="btn brand" href="https://github.com/pat-eason/perch">The code on GitHub</a>
         </div>
       </div>
     </section>

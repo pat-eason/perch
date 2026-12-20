@@ -20,7 +20,7 @@ CHROME=/path/to/chrome pnpm check   # check the build (see below)
 | `index.md` | The landing page. Its content is `.vitepress/theme/components/Landing.vue`. |
 | `guide/` | Getting started and one page per dashboard page. |
 | `build/` | Building the feeder. `shopping.md` and `assembly.md` include `../SHOPPING.md` and `../ASSEMBLY.md` from the repository, so there's one copy of each. Links in those files to other repository files are pointed at the site or GitHub by `siteLink()` in `.vitepress/config.ts`. |
-| `reference/` | Commands, settings, files, troubleshooting, status. |
+| `reference/` | Commands, settings, files, troubleshooting. |
 | `public/screenshots/` | Generated screenshots. Never edit them by hand. |
 | `scripts/capture.py` | Makes the screenshots. |
 | `scripts/check.mjs` | Checks the built site. |

@@ -1,4 +1,5 @@
-import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -19,6 +20,19 @@ export const credit = `Made in Asheville, with ❤️, by <a href="https://githu
 
 // Width and height of a WebP screenshot, so the page doesn't jump as pictures load.
 const sizes = new Map<string, [number, number] | null>();
+// GitHub Pages lets browsers keep a file for 10 minutes, and a screenshot keeps its name when it's
+// retaken. So each one's address carries a hash of its content, as the dashboard's own files do: a
+// changed picture gets a new address, and nobody sees the old one.
+const shotVersions: Record<string, string> = Object.fromEntries(
+  readdirSync(join(docs, "public", "screenshots"))
+    .filter((name) => name.endsWith(".webp"))
+    .map((name) => {
+      const hash = createHash("sha256").update(readFileSync(join(docs, "public", "screenshots", name)));
+      return [`/screenshots/${name}`, hash.digest("hex").slice(0, 10)];
+    }),
+);
+const versioned = (src: string) => (shotVersions[src] ? `${src}?v=${shotVersions[src]}` : src);
+
 function webpSize(file: string): [number, number] | null {
   if (sizes.has(file)) return sizes.get(file)!;
   let size: [number, number] | null = null;
@@ -101,6 +115,8 @@ export default defineConfig({
   vite: {
     // The theme uses the dashboard's own fonts and Vanta files from src/perch/web/static.
     server: { fs: { allow: [root] } },
+    // The same hashes for the home page's pictures (see shot() in Landing.vue).
+    define: { __PERCH_SHOTS__: JSON.stringify(shotVersions) },
   },
   markdown: {
     anchor: { slugify },
@@ -125,7 +141,7 @@ export default defineConfig({
         return th(tokens, idx, options, env, self) + (empty ? '<span class="sr-only">Item</span>' : "");
       };
 
-      // Screenshots get their size (shown at most at their 1x width) and load lazily.
+      // Screenshots get their size (shown at most at their 1x width), load lazily, and carry their hash.
       const image = md.renderer.rules.image ?? ((t, i, o, _e, s) => s.renderToken(t, i, o));
       md.renderer.rules.image = (tokens, idx, options, env, self) => {
         const token = tokens[idx]!;
@@ -138,6 +154,7 @@ export default defineConfig({
           token.attrSet("class", "shot");
           token.attrSet("loading", "lazy");
           token.attrSet("decoding", "async");
+          token.attrSet("src", versioned(src));
         }
         return image(tokens, idx, options, env, self);
       };
@@ -208,7 +225,6 @@ export default defineConfig({
             { text: "Settings", link: "/reference/settings" },
             { text: "Files and storage", link: "/reference/storage" },
             { text: "Troubleshooting", link: "/reference/troubleshooting" },
-            { text: "What works today", link: "/reference/status" },
           ],
         },
       ],

@@ -13,7 +13,7 @@ Perch is a bird-feeder camera you build yourself. A Raspberry Pi and a camera si
 It's in the spirit of smart feeders such as the Birdbuddy, with some differences: there's no app or account, everything stays on your network or in your own storage bucket, and you can read and change all of the code.
 
 ::: warning A work in progress
-The software is built and tested in a simulator on a computer. The Raspberry Pi parts are written but haven't run on a real Pi yet, and nobody has built the feeder. [What works today](/reference/status) has the details.
+The software is built and tested in a simulator on a computer. The Raspberry Pi parts are written but haven't run on a real Pi yet, and nobody has built the feeder.
 :::
 
 ## How it works
