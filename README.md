@@ -1,5 +1,7 @@
 # Perch
 
+[![Perch, a DIY bird-feeder camera for Raspberry Pi: its cardinal logo beside the dashboard's grid of today's bird visits](https://perch.pateason.dev/cards/index.jpg)](https://perch.pateason.dev)
+
 A DIY smart bird-feeder camera for Raspberry Pi, in the spirit of the Birdbuddy Nook. A camera watches the seed tray and records a clip whenever a bird lands. Clips are stored on the device and uploaded to DigitalOcean Spaces. A dashboard on your home network shows clips, activity and system health. Species identification is coming later.
 
 The plan, parts list and milestones are in [SCOPE.md](SCOPE.md), and what to buy is in [SHOPPING.md](SHOPPING.md). To build the hardware, follow the [picture instructions](docs/assembly/perch-assembly.pdf) (PDF; source: [docs/assembly/index.html](docs/assembly/index.html)) for the woodwork and fitting, and [ASSEMBLY.md](ASSEMBLY.md) for the bench tests and settings.
