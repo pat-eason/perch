@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon, alert with context %}
 {% block title %}Camera{% endblock %}
 {% block content %}
 <div class="page-head"><div>
@@ -9,27 +10,27 @@
 <div class="camera-layout">
   <section class="panel camera-view" aria-labelledby="view-title">
     <div class="panel-head">
-      <h2 id="view-title">Live view</h2>
-      <span class="muted small" id="preview-age" aria-live="polite"></span>
+      <h2 id="view-title"><span class="glyph glyph-blue">{{ icon('camera') }}</span>Live view</h2>
+      <span class="muted small status-text" id="preview-age" aria-live="polite"></span>
     </div>
     <div class="preview" id="preview">
       <img id="preview-img" alt="Live view from the camera" hidden>
-      <p class="preview-wait" id="preview-wait">Waiting for the camera…</p>
+      <p class="preview-wait" id="preview-wait">{{ icon('camera') }}<span>Waiting for the camera…</span></p>
       <div class="region" id="region" hidden></div>
     </div>
-    <p class="muted small">Drag across the picture to draw the motion area: only movement inside it starts a clip. Leave out swaying branches, sky and the edge of the roof.</p>
+    <p class="muted small hint">{{ icon('area') }}<span>Drag across the picture to draw the motion area: only movement inside it starts a clip. Leave out swaying branches, sky and the edge of the roof.</span></p>
   </section>
 
   <div class="camera-settings">
     <section class="panel" aria-labelledby="focus-title">
       <div class="panel-head">
-        <h2 id="focus-title">Focus</h2>
-        <span class="small" id="focus-saved" aria-live="polite"></span>
+        <h2 id="focus-title"><span class="glyph">{{ icon('focus') }}</span>Focus</h2>
+        <span class="small status-text" id="focus-saved" aria-live="polite"></span>
       </div>
       <p class="focus-reading"><strong id="focus-label">{{ focus_label }}</strong></p>
       <label class="check">
-        <input type="checkbox" id="focus-auto" {% if settings.lens_position is none %}checked{% endif %}>
-        Autofocus
+        <span>Autofocus</span>
+        <input class="switch" type="checkbox" role="switch" id="focus-auto" {% if settings.lens_position is none %}checked{% endif %}>
       </label>
       <input type="range" id="focus" min="0" max="{{ focus_max }}" step="0.1"
              value="{{ settings.lens_position if settings.lens_position is not none else 8.5 }}"
@@ -40,18 +41,18 @@
     </section>
 
     <form class="panel" method="post" action="/camera" id="motion-form" aria-labelledby="motion-title">
-      <h2 id="motion-title">Motion</h2>
-      {% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endif %}
-      {% if message %}<p class="alert alert-ok" role="status">{{ message }}</p>{% endif %}
+      <h2 id="motion-title"><span class="glyph glyph-blue">{{ icon('area') }}</span>Motion</h2>
+      {{ alert(error) }}
+      {{ alert(message, 'ok') }}
       <input type="hidden" name="region" id="region-input"
              value="{% if region %}{{ region | join(',') }}{% endif %}">
       <div class="region-row">
         <span>Motion area: <strong id="region-label">whole picture</strong></span>
-        <button class="btn btn-quiet" type="button" id="region-clear">Use the whole picture</button>
+        <button class="btn btn-small" type="button" id="region-clear">Use the whole picture</button>
       </div>
       <label>Movement needed to start a clip
         <span class="with-unit">
-          <input type="number" name="sensitivity" min="{{ sensitivity_range[0] }}" max="{{ sensitivity_range[1] }}"
+          <input type="number" name="sensitivity" inputmode="decimal" min="{{ sensitivity_range[0] }}" max="{{ sensitivity_range[1] }}"
                  step="0.1" value="{{ sensitivity }}" required>
           <span>% of the area</span>
         </span>
@@ -59,13 +60,13 @@
       <p class="muted small field-help">Lower catches smaller birds, but also more leaves and shadows.</p>
       <label>Frames in a row with movement
         <span class="with-unit">
-          <input type="number" name="trigger_frames" min="{{ trigger_range[0] }}" max="{{ trigger_range[1] }}"
+          <input type="number" name="trigger_frames" inputmode="numeric" min="{{ trigger_range[0] }}" max="{{ trigger_range[1] }}"
                  step="1" value="{{ settings.motion_trigger_frames }}" required>
           <span>frames</span>
         </span>
       </label>
       <p class="muted small field-help">Higher ignores quick flickers. The camera checks for movement {{ settings.motion_fps }} times a second.</p>
-      <button class="btn btn-primary" type="submit">Save motion settings</button>
+      <button class="btn btn-primary" type="submit" data-busy="Saving…">{{ icon('check') }}Save motion settings</button>
     </form>
   </div>
 </div>
@@ -99,7 +100,9 @@
     next.src = "/camera/preview.jpg?t=" + Date.now();
   }
   setInterval(() => {
-    age.textContent = lastShown && Date.now() - lastShown > 5000 ? "Paused: no new picture" : "";
+    const live = lastShown && Date.now() - lastShown <= 5000;
+    age.textContent = !lastShown ? "" : live ? "Live" : "Paused: no new picture";
+    age.classList.toggle("live-dot", Boolean(live));
   }, 1000);
   refresh();
 
@@ -113,25 +116,35 @@
     const cm = 100 / lp;
     return cm >= 100 ? "about " + (cm / 100).toFixed(1) + " m" : "about " + Math.round(cm) + " cm";
   }
+  function status(kind, text) {
+    const parts = [];
+    if (kind === "busy") {
+      const spin = document.createElement("span");
+      spin.className = "spinner";
+      spin.setAttribute("aria-hidden", "true");
+      parts.push(spin);
+    }
+    parts.push(document.createTextNode(text));
+    saved.replaceChildren(...parts);
+    saved.className = "small status-text " + (kind === "ok" ? "ok-text" : kind === "bad" ? "bad-text" : "muted");
+  }
   let timer = null;
   async function saveFocus() {
     const body = new URLSearchParams(auto.checked ? { mode: "auto" } : { lens_position: slider.value });
-    saved.textContent = "Saving…";
-    saved.className = "small muted";
+    status("busy", "Saving…");
     try {
       const res = await fetch("/camera/focus", { method: "POST", body });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Couldn't save the focus.");
       label.textContent = data.label;
-      saved.textContent = "Saved";
-      saved.className = "small ok-text";
+      status("ok", "✓ Saved");
     } catch (err) {
-      saved.textContent = err.message || "Couldn't save the focus.";
-      saved.className = "small bad-text";
+      status("bad", err.message || "Couldn't save the focus.");
     }
   }
   function soon() {
     clearTimeout(timer);
+    status("busy", "Saving…");
     timer = setTimeout(saveFocus, 400);
   }
   slider.addEventListener("input", () => {

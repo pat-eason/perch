@@ -1,27 +1,28 @@
 {% extends "base.html" %}
 {% from "_badges.html" import upload_badge, species_label %}
+{% from "_ui.html" import icon, alert with context %}
 {% block title %}{{ clip.name }}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <p class="crumbs"><a href="/">Clips</a> / <a href="/?day={{ fmt_time(clip.started_at, '%Y-%m-%d') }}">{{ fmt_time(clip.started_at, '%b %-d') }}</a></p>
+    <p class="crumbs"><a href="/">Clips</a>{{ icon('right') }}<a href="/?day={{ fmt_time(clip.started_at, '%Y-%m-%d') }}">{{ fmt_time(clip.started_at, '%b %-d') }}</a></p>
     <h1>{{ species_label(clip) }}</h1>
     <p class="muted">{{ fmt_time(clip.started_at) }} · {{ clip.duration_s|duration }}</p>
   </div>
-  <div class="head-actions">
-    {% if newer %}<a class="btn btn-quiet" href="/clips/{{ newer }}">‹ Newer</a>{% endif %}
-    {% if older %}<a class="btn btn-quiet" href="/clips/{{ older }}">Older ›</a>{% endif %}
-  </div>
+  <nav class="clip-nav" aria-label="Other clips">
+    {% if newer %}<a class="btn" href="/clips/{{ newer }}">{{ icon('left') }}Newer</a>{% endif %}
+    {% if older %}<a class="btn" href="/clips/{{ older }}">Older{{ icon('right') }}</a>{% endif %}
+  </nav>
 </div>
 
-{% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endif %}
+{{ alert(error) }}
 
 <div class="clip-layout">
   <div class="player">
     <video controls playsinline preload="metadata" poster="/media/{{ clip.name }}/thumb.jpg" src="/media/{{ clip.name }}/clip.mp4"></video>
   </div>
   <aside class="panel">
-    <h2>Details</h2>
+    <h2><span class="glyph">{{ icon('info') }}</span>Details</h2>
     <dl class="details">
       <dt>Name</dt><dd><code>{{ clip.name }}</code></dd>
       <dt>Started</dt><dd>{{ fmt_time(clip.started_at) }}</dd>
@@ -37,10 +38,10 @@
       {% if meta and meta.camera %}<dt>Camera</dt><dd>{{ meta.camera.backend }}{% if meta.camera.width %}, {{ meta.camera.width }}×{{ meta.camera.height }}{% endif %}</dd>{% endif %}
     </dl>
     <div class="panel-actions">
-      <a class="btn" href="/media/{{ clip.name }}/clip.mp4?download=1">Download</a>
-      <form method="post" action="/clips/{{ clip.name }}/delete"
+      <a class="btn" href="/media/{{ clip.name }}/clip.mp4?download=1" download>{{ icon('download') }}Download</a>
+      <form method="post" action="/clips/{{ clip.name }}/delete" data-done="Clip deleted." data-done-path="/"
             onsubmit="return confirm('Delete this clip{{ ' from the device and from Spaces' if clip.remote_prefix else '' }}? This can\'t be undone.');">
-        <button class="btn btn-danger" type="submit">Delete</button>
+        <button class="btn btn-danger" type="submit" data-busy="Deleting…">{{ icon('trash') }}Delete</button>
       </form>
     </div>
   </aside>

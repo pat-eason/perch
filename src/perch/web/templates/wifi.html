@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon, alert, password_field with context %}
 {% block title %}Wi-Fi{% endblock %}
 {% macro signal_bars(value) -%}
 {%- set level = 4 if value >= 75 else 3 if value >= 50 else 2 if value >= 25 else 1 -%}
@@ -19,7 +20,10 @@
 
 {% if not net %}
 <section class="panel form-narrow">
-  <p>This dashboard isn't managing Wi-Fi. On the Pi, <code>perch web --network nm</code> runs the Wi-Fi watchdog and setup mode; <code>perch sim</code> simulates them.</p>
+  <div class="hero hero-blue">
+    <span class="hero-icon">{{ icon('info') }}</span>
+    <div class="hero-text"><p>This dashboard isn't managing Wi-Fi. On the Pi, <code>perch web --network nm</code> runs the Wi-Fi watchdog and setup mode; <code>perch sim</code> simulates them.</p></div>
+  </div>
   {% if device_wifi %}
   <dl class="details">
     <dt>Interface</dt><dd>{{ device_wifi.interface }}</dd>
@@ -30,21 +34,82 @@
 </section>
 {% else %}
 
-{% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>
-{% elif net.last_error %}<p class="alert alert-error" role="alert">{{ net.last_error }}</p>{% endif %}
+{% if error %}{{ alert(error) }}
+{% elif net.last_error %}{{ alert(net.last_error) }}{% endif %}
 
-<div class="two-col">
-<section class="panel">
-  <h2>Status</h2>
+{# Where Perch stands, and the one thing to do about it. #}
+<section class="panel" aria-labelledby="status-title">
+  {% if net.mode == 'connected' %}
+  <div class="hero">
+    <span class="hero-icon">{{ icon('wifi') }}</span>
+    <div class="hero-text">
+      <h2 id="status-title">Online</h2>
+      <p><span class="badge badge-ok">Connected</span> Perch is on {{ net.ssid }} and uploads clips as they're recorded.</p>
+    </div>
+  {% elif net.mode == 'setup' %}
+  <div class="hero hero-wait">
+    <span class="hero-icon is-live">{{ icon('hotspot') }}</span>
+    <div class="hero-text">
+      <h2 id="status-title">Let's get Perch online</h2>
+      <p><span class="badge badge-wait">Setup mode</span> Perch is still recording; clips upload once it's back on Wi-Fi.</p>
+    </div>
+  {% elif net.mode == 'joining' %}
+  <div class="hero hero-blue">
+    <span class="hero-icon is-live">{{ icon('wifi') }}</span>
+    <div class="hero-text">
+      <h2 id="status-title">Joining {{ net.joining_ssid }}…</h2>
+      <p><span class="badge badge-wait">Joining</span> This takes up to a minute.</p>
+    </div>
+  {% elif net.mode == 'offline' %}
+  <div class="hero hero-bad">
+    <span class="hero-icon">{{ icon('wifi') }}</span>
+    <div class="hero-text">
+      <h2 id="status-title">Can't reach Wi-Fi</h2>
+      <p><span class="badge badge-bad">Offline</span> Perch keeps recording and tries its saved networks again.</p>
+    </div>
+  {% else %}
+  <div class="hero hero-blue">
+    <span class="hero-icon is-live">{{ icon('wifi') }}</span>
+    <div class="hero-text">
+      <h2 id="status-title">Checking…</h2>
+      <p><span class="badge">Checking</span></p>
+    </div>
+  {% endif %}
+    <div class="hero-action">
+      {% if net.mode not in ('setup', 'joining') %}
+        <form method="post" action="/wifi/setup" data-confirm="Start setup mode? Perch will leave its current network, so this page will stop working until you join {{ net.hotspot_name }}.">
+          <button class="btn" type="submit" data-busy="Starting…">{{ icon('hotspot') }}Start setup mode</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if net.mode == 'setup' %}
+  <ol class="steps">
+    <li><span>Pick your home network below. Perch can only use 2.4 GHz networks.</span></li>
+    <li><span>Enter its password and tap <strong>Join</strong>.</span></li>
+    <li><span>Switch this phone back to your home Wi-Fi. If Perch can't join, its hotspot comes back with the reason.</span></li>
+  </ol>
+  {% endif %}
+
+  {% if net.mode == 'setup' %}
+  {# On a phone the network list matters most here, so the hotspot's particulars fold away. #}
+  <details class="more setup-more">
+    <summary>{{ icon('info') }}About this hotspot <span class="muted">closes in about {{ [net.setup_closes_at - now, 0]|max|duration }}</span>{{ icon('right', 'chev') }}</summary>
+    <div class="more-body">
+      <dl class="details">
+        <dt>Hotspot</dt><dd><code>{{ net.hotspot_name }}</code></dd>
+        <dt>Why</dt><dd>{{ net.setup_reason }}</dd>
+        <dt>On since</dt><dd>{{ fmt_time(net.setup_since, '%-I:%M %p') }}</dd>
+        <dt>Closes</dt><dd>In about {{ [net.setup_closes_at - now, 0]|max|duration }} if no one uses it; then Perch tries its saved networks again</dd>
+      </dl>
+    </div>
+  </details>
+  <div class="panel-actions">
+    <form method="post" action="/wifi/setup/stop"><button class="btn" type="submit" data-busy="Leaving…">Leave setup mode</button></form>
+  </div>
+  {% elif net.mode in ('connected', 'offline', 'joining') %}
   <dl class="details">
-    <dt>State</dt>
-    <dd>
-      {% if net.mode == 'connected' %}<span class="badge badge-ok">Connected</span>
-      {% elif net.mode == 'setup' %}<span class="badge badge-wait">Setup mode</span>
-      {% elif net.mode == 'joining' %}<span class="badge badge-wait">Joining</span>
-      {% elif net.mode == 'offline' %}<span class="badge badge-bad">Offline</span>
-      {% else %}<span class="badge">Checking</span>{% endif %}
-    </dd>
     {% if net.mode == 'connected' %}
       <dt>Network</dt><dd>{{ net.ssid }}</dd>
       <dt>Address</dt><dd>{{ net.ip or '—' }}{% if dashboard_url %} · <a href="{{ dashboard_url }}">{{ dashboard_url }}</a>{% endif %}</dd>
@@ -56,40 +121,18 @@
       {% if net.setup_starts_at %}
       <dt>Setup mode</dt><dd>Starts in about {{ [net.setup_starts_at - now, 0]|max|duration }} unless Perch rejoins a saved network</dd>
       {% endif %}
-    {% elif net.mode == 'setup' %}
-      <dt>Why</dt><dd>{{ net.setup_reason }}</dd>
-      <dt>On since</dt><dd>{{ fmt_time(net.setup_since, '%-I:%M %p') }}</dd>
-      <dt>Closes</dt><dd>In about {{ [net.setup_closes_at - now, 0]|max|duration }} if no one uses it; then Perch tries its saved networks again</dd>
     {% elif net.mode == 'joining' %}
       <dt>Network</dt><dd>{{ net.joining_ssid }}</dd>
     {% endif %}
   </dl>
-  <div class="panel-actions">
-    {% if net.mode == 'setup' %}
-      <form method="post" action="/wifi/setup/stop"><button class="btn" type="submit">Leave setup mode</button></form>
-    {% elif net.mode != 'joining' %}
-      <form method="post" action="/wifi/setup" data-confirm="Start setup mode? Perch will leave its current network, so this page will stop working until you join {{ net.hotspot_name }}.">
-        <button class="btn" type="submit">Start setup mode</button>
-      </form>
-    {% endif %}
-  </div>
+  {% endif %}
 </section>
 
-<section class="panel">
-  <h2>Setup hotspot</h2>
-  <dl class="details">
-    <dt>Name</dt><dd><code>{{ net.hotspot_name }}</code></dd>
-    <dt>Password</dt><dd><code>{{ settings.hotspot_password }}</code></dd>
-  </dl>
-  <p class="muted small">Perch turns this on when it can't reach a saved network for {{ settings.setup_after_s|duration }}, when the setup button is held for 5 seconds, or from this page. Join it from your phone and this page opens by itself. Perch keeps recording while it's on; clips upload once it's back on Wi-Fi.</p>
-</section>
-</div>
-
-<form id="scan-form" method="post" action="/wifi/scan"></form>
+<form id="scan-form" method="post" action="/wifi/scan" data-done="Scanned for networks."></form>
 <form class="panel" method="post" action="/wifi/join" id="join">
   <div class="panel-head">
-    <h2>Join a network</h2>
-    <button class="btn btn-quiet btn-small" type="submit" form="scan-form">Scan again</button>
+    <h2><span class="glyph glyph-blue">{{ icon('wifi') }}</span>Join a network</h2>
+    <button class="btn btn-small" type="submit" form="scan-form" data-busy="Scanning…">{{ icon('refresh') }}Scan again</button>
   </div>
   <p class="muted small">
     Perch can only use 2.4 GHz networks.
@@ -101,56 +144,69 @@
       <input type="radio" name="ssid" value="{{ n.ssid }}" {% if form.ssid == n.ssid %}checked{% endif %}>
       <span class="net-name">{{ n.ssid }}</span>
       {% if n.ssid == net.ssid %}<span class="badge badge-ok">Connected</span>{% elif n.ssid in saved_ssids %}<span class="badge">Saved</span>{% endif %}
-      <span class="net-meta">{{ 'Open' if n.is_open else n.security }} {{ signal_bars(n.signal) }}</span>
+      <span class="net-meta">{% if n.is_open %}Open{% else %}{{ icon('lock') }}<span class="net-sec">{{ n.security }}</span>{% endif %} {{ signal_bars(n.signal) }}</span>
     </label>
     {% else %}
     <p class="muted small net-empty">No networks found. Try Scan again, or type the name below.</p>
     {% endfor %}
     <label class="net-row">
       <input type="radio" name="ssid" value="__other__" {% if form.ssid == '__other__' or not net.networks %}checked{% endif %}>
-      <span class="net-name">Other network</span>
-      <span class="net-meta">Hidden, or not in the list</span>
+      <span class="net-name">Other network<span class="net-sub">Hidden, or not in the list</span></span>
     </label>
     <input class="net-other" name="other_ssid" placeholder="Network name" aria-label="Other network name" value="{{ form.other_ssid or '' }}" autocapitalize="off" autocorrect="off" spellcheck="false">
   </div>
-  <label>Password
-    <input name="password" type="password" autocomplete="off" maxlength="64" placeholder="Leave empty for an open network">
-  </label>
-  <label>Time zone
-    <input name="timezone" id="tz" value="{{ form.timezone or settings.timezone }}" placeholder="e.g. America/Chicago" autocapitalize="off" spellcheck="false">
-  </label>
+  {{ password_field('Password', 'password', 'off', 'maxlength="64" placeholder="Empty for an open network" autocapitalize="off" autocorrect="off" spellcheck="false"') }}
+  <details class="more"{% if error and 'time zone' in error %} open{% endif %}>
+    <summary>{{ icon('clock') }}Time zone <span class="muted" id="tz-summary">{{ form.timezone or settings.timezone or 'from this device' }}</span>{{ icon('right', 'chev') }}</summary>
+    <div class="more-body">
+      <label>Time zone
+        <input name="timezone" id="tz" value="{{ form.timezone or settings.timezone }}" placeholder="e.g. America/Chicago" autocapitalize="off" spellcheck="false">
+      </label>
+    </div>
+  </details>
   <input type="hidden" name="client_time_ms" id="client-time">
-  <button class="btn btn-primary" type="submit">Join</button>
-  <p class="muted small">Perch leaves {% if net.mode == 'setup' %}this hotspot{% else %}its current network{% endif %} to try, so this page will stop working. If it can't join, it starts setup mode again with the reason. If Perch's clock hasn't been set from the internet, it's set from this device's.</p>
+  <div class="form-actions">
+    <button class="btn btn-primary join-btn" type="submit" data-busy="Joining…">Join</button>
+  </div>
+  <p class="muted small panel-note">Perch leaves {% if net.mode == 'setup' %}this hotspot{% else %}its current network{% endif %} to try, so this page will stop working. If it can't join, it starts setup mode again with the reason. If Perch's clock hasn't been set from the internet, it's set from this device's.</p>
 </form>
 
-<div class="two-col">
+<div class="three-col">
 <section class="panel">
-  <h2>Saved networks</h2>
+  <h2><span class="glyph">{{ icon('list') }}</span>Saved networks</h2>
   {% if saved %}
   <table class="table">
     {% for n in saved %}
     <tr>
       <td>{{ n.ssid }}{% if n.name != n.ssid %} <span class="muted small">(saved as {{ n.name }})</span>{% endif %}</td>
       <td class="num">
-        <form method="post" action="/wifi/forget" data-confirm="Forget {{ n.ssid }}? Perch won't join it again until you enter its password.">
+        <form method="post" action="/wifi/forget" data-confirm="Forget {{ n.ssid }}? Perch won't join it again until you enter its password." data-done="Forgot {{ n.ssid }}.">
           <input type="hidden" name="ssid" value="{{ n.ssid }}">
-          <button class="btn btn-quiet btn-small" type="submit">Forget</button>
+          <button class="btn btn-small" type="submit" data-busy="Forgetting…">Forget</button>
         </form>
       </td>
     </tr>
     {% endfor %}
   </table>
   {% else %}
-  <p class="muted small">None yet.</p>
+  <p class="muted small">None yet. Networks Perch joins are saved here.</p>
   {% endif %}
 </section>
 
 <section class="panel">
-  <h2>Recent changes</h2>
+  <h2><span class="glyph glyph-wait">{{ icon('hotspot') }}</span>Setup hotspot</h2>
+  <dl class="details">
+    <dt>Name</dt><dd><code>{{ net.hotspot_name }}</code></dd>
+    <dt>Password</dt><dd><code>{{ settings.hotspot_password }}</code></dd>
+  </dl>
+  <p class="muted small panel-note">Perch turns this on when it can't reach a saved network for {{ settings.setup_after_s|duration }}, when the setup button is held for 5 seconds, or from this page. Join it from your phone and this page opens by itself. Perch keeps recording while it's on; clips upload once it's back on Wi-Fi.</p>
+</section>
+
+<section class="panel">
+  <h2><span class="glyph glyph-blue">{{ icon('clock') }}</span>Recent changes</h2>
   <ul class="events">
     {% for e in net.events[:12] %}
-    <li{% if e.problem %} class="problem"{% endif %}><span class="muted">{{ fmt_time(e.ts, '%-I:%M:%S %p') }}</span> {{ e.text }}</li>
+    <li{% if e.problem %} class="problem"{% endif %}><span class="muted">{{ fmt_time(e.ts, '%-I:%M:%S %p') }}</span><span>{{ e.text }}</span></li>
     {% else %}
     <li class="muted">Nothing yet.</li>
     {% endfor %}
@@ -160,26 +216,26 @@
 
 {% if sim_wifi %}
 <section class="panel panel-sim">
-  <h2>Simulated Wi-Fi</h2>
+  <h2><span class="glyph glyph-sim">{{ icon('spark') }}</span>Simulated Wi-Fi</h2>
   <p class="muted small">Pretend routers within range of Perch. Switch the one Perch is on off, and after {{ settings.setup_after_s|duration }} it starts setup mode. You can't join a pretend hotspot, so this browser plays the phone that joined it.</p>
   <table class="table">
     {% for n in sim_wifi.networks.values() %}
     <tr>
-      <td>{{ n.ssid }}</td>
+      <td><strong>{{ n.ssid }}</strong></td>
       <td>{% if n.password %}password <code>{{ n.password }}</code>{% else %}open{% endif %}</td>
-      <td>{{ 'On' if n.up else 'Off' }}</td>
+      <td>{% if n.up %}<span class="badge badge-ok">On</span>{% else %}<span class="badge">Off</span>{% endif %}</td>
       <td class="num">
-        <form method="post" action="/sim/wifi/router">
+        <form method="post" action="/sim/wifi/router" data-done="Pretend router {{ n.ssid }} switched {{ 'off' if n.up else 'on' }}.">
           <input type="hidden" name="ssid" value="{{ n.ssid }}">
           <input type="hidden" name="up" value="{{ 0 if n.up else 1 }}">
-          <button class="btn btn-small" type="submit">{{ 'Switch off' if n.up else 'Switch on' }}</button>
+          <button class="btn btn-small" type="submit" data-busy="Switching…">{{ 'Switch off' if n.up else 'Switch on' }}</button>
         </form>
       </td>
     </tr>
     {% endfor %}
   </table>
   <div class="panel-actions">
-    <form method="post" action="/sim/wifi/button"><button class="btn btn-sim" type="submit">Hold the setup button</button></form>
+    <form method="post" action="/sim/wifi/button"><button class="btn btn-sim" type="submit" data-busy="Holding…">{{ icon('hotspot') }}Hold the setup button</button></form>
   </div>
 </section>
 {% endif %}
@@ -188,14 +244,20 @@
 (() => {
   const join = document.getElementById("join");
   const tz = document.getElementById("tz");
+  const tzSummary = document.getElementById("tz-summary");
   if (tz && !tz.value) {
     try { tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
   }
+  const showTz = () => { tzSummary.textContent = tz.value || "from this device"; };
+  showTz();
+  tz.addEventListener("input", showTz);
   let edited = false;
   join.addEventListener("input", () => { edited = true; });
   join.addEventListener("submit", () => { document.getElementById("client-time").value = String(Date.now()); });
   const other = join.querySelector("[name=other_ssid]");
   other.addEventListener("focus", () => { join.querySelector("[value=__other__]").checked = true; });
+  // Picking "Other network" puts the cursor in the name box.
+  join.querySelector("[value=__other__]").addEventListener("change", () => setTimeout(() => other.focus(), 0));
 
   // Reload when the Wi-Fi state changes, unless someone is filling in the form.
   const shown = {{ net.mode|tojson }};

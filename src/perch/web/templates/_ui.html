@@ -1,0 +1,39 @@
+{# Small pieces shared by the pages. #}
+
+{% macro icon(name, cls='') -%}
+<svg class="icon{{ ' ' ~ cls if cls }}" aria-hidden="true" focusable="false"><use href="/static/icons.svg?v={{ version }}#{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro alert(text, kind='error') -%}
+{% if text %}<p class="alert alert-{{ kind }}" role="{{ 'alert' if kind == 'error' else 'status' }}">{{ icon('alert' if kind == 'error' else 'ok') }}<span>{{ text }}</span></p>{% endif %}
+{%- endmacro %}
+
+{% macro password_field(label, name, autocomplete, extra='') -%}
+<div class="field">
+  <label for="f-{{ name }}">{{ label }}</label>
+  <span class="input-wrap">
+    <input id="f-{{ name }}" name="{{ name }}" type="password" autocomplete="{{ autocomplete }}" {{ extra|safe }}>
+    <button class="reveal" type="button" data-reveal aria-controls="f-{{ name }}" aria-label="Show password" aria-pressed="false">{{ icon('eye') }}</button>
+  </span>
+</div>
+{%- endmacro %}
+
+{# A bird on a branch, for empty and quiet pages. #}
+{% macro scene(cls='') -%}
+<svg class="scene{{ ' ' ~ cls if cls }}" viewBox="0 0 200 140" aria-hidden="true" focusable="false">
+  <ellipse class="scene-glow-a" cx="78" cy="70" rx="64" ry="52"/>
+  <ellipse class="scene-glow-b" cx="128" cy="62" rx="58" ry="46"/>
+  <path class="scene-branch" d="M18 108 C60 100 120 104 186 92" />
+  <path class="scene-leaf" d="M150 97 c6-14 20-18 30-16 -4 12-16 19-30 16z"/>
+  <path class="scene-leaf" d="M40 106 c-4-12-16-17-26-15 3 11 13 17 26 15z"/>
+  <g class="scene-bird">
+    <path class="scene-tail" d="M66 82 L44 72 L52 88 Z"/>
+    <ellipse class="scene-body" cx="88" cy="80" rx="27" ry="21"/>
+    <path class="scene-wing" d="M74 78 C84 96 102 94 108 84 C98 88 86 86 74 78z"/>
+    <circle class="scene-body" cx="110" cy="62" r="14"/>
+    <path class="scene-beak" d="M122 58 L134 62 L122 66 Z"/>
+    <circle class="scene-eye" cx="114" cy="59" r="2.6"/>
+    <path class="scene-legs" d="M84 100 v8 M94 100 v8"/>
+  </g>
+</svg>
+{%- endmacro %}

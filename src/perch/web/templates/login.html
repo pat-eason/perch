@@ -1,18 +1,25 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon, alert, password_field with context %}
 {% block title %}Log in{% endblock %}
 {% block main_class %}login-page{% endblock %}
 {% block content %}
+<div class="login-sky" aria-hidden="true"></div>
 <form class="login-card" method="post" action="/login">
-  <div class="login-brand"><img src="/static/favicon.svg" alt="" width="40" height="40"><h1>Perch</h1></div>
+  <div class="login-brand">
+    <img src="/static/icon.webp?v={{ version }}" alt="" width="64" height="64">
+    <div>
+      <h1>Welcome to Perch</h1>
+      <p>Your bird feeder camera</p>
+    </div>
+  </div>
   {% if next == '/wifi' %}<p class="muted login-note">Log in to set up Perch's Wi-Fi.</p>{% endif %}
-  {% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endif %}
+  {{ alert(error) }}
   <input type="hidden" name="next" value="{{ next }}">
   <label>Username
-    <input name="username" autocomplete="username" value="{{ username or '' }}" required autofocus>
+    <input name="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" value="{{ username or '' }}" required autofocus>
   </label>
-  <label>Password
-    <input name="password" type="password" autocomplete="current-password" required>
-  </label>
-  <button class="btn btn-primary btn-block" type="submit">Log in</button>
+  {{ password_field('Password', 'password', 'current-password', 'required') }}
+  <button class="btn btn-primary btn-block" type="submit" data-busy="Logging in…">Log in</button>
 </form>
+<script src="/static/login-sky.js?v={{ version }}" defer></script>
 {% endblock %}

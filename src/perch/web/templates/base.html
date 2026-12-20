@@ -1,52 +1,109 @@
+{% from "_ui.html" import icon with context %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2f7f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1412" media="(prefers-color-scheme: dark)">
+  <meta name="perch-icons" content="/static/icons.svg?v={{ version }}">
   <title>{% block title %}Perch{% endblock %} · Perch</title>
-  <link rel="stylesheet" href="/static/style.css">
-  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  {# Apply a chosen Light or Dark theme before the first paint, so there's no flash. System needs nothing. #}
+  <script>try{var t=localStorage.getItem("perch-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  {# Page transitions: read the note app.js left on the page before, before this one first draws (see style.css). #}
+  <script>
+  addEventListener("pagereveal", function (e) {
+    var r = document.documentElement, n = null, s = null;
+    if (!e.viewTransition) return;
+    e.viewTransition.ready.catch(function () {}); // a skipped transition isn't an error
+    try { n = JSON.parse(sessionStorage.getItem("perch-vt")); sessionStorage.removeItem("perch-vt"); } catch (x) {}
+    if (!n || n.to !== location.pathname || Date.now() - n.at > 5000) return;
+    r.removeAttribute("data-vt"); void r.offsetWidth; // so a page back from the cache plays its entrance again
+    r.setAttribute("data-vt", n.kind);
+    r.setAttribute("data-vt-run", n.kind);
+    if (n.kind === "close" && n.clip) {
+      s = document.createElement("style");
+      s.textContent = '.card[href="/clips/' + CSS.escape(n.clip) + '"] .thumb{view-transition-name:clip-media}';
+      document.head.appendChild(s);
+    }
+    var done = function () { r.removeAttribute("data-vt-run"); if (s) s.remove(); };
+    e.viewTransition.finished.then(done, done);
+  });
+  </script>
+  <link rel="stylesheet" href="/static/style.css?v={{ version }}">
+  <link rel="icon" href="/static/favicon.png?v={{ version }}" type="image/png" sizes="64x64">
+  <script src="/static/app.js?v={{ version }}" defer></script>
 </head>
-<body>
+<body class="{% if user %}has-nav{% endif %}" data-page="{% block page_id %}{{ nav or 'page' }}{% endblock %}">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
 {% if user %}
 <header class="topbar">
-  <a class="brand" href="/"><img src="/static/favicon.svg" alt="" width="22" height="22"> Perch</a>
-  <nav class="tabs">
-    <a href="/" {% if nav == 'clips' %}aria-current="page"{% endif %}>Clips</a>
-    <a href="/activity" {% if nav == 'activity' %}aria-current="page"{% endif %}>Activity</a>
-    <a href="/camera" {% if nav == 'camera' %}aria-current="page"{% endif %}>Camera</a>
-    <a href="/system" {% if nav == 'system' %}aria-current="page"{% endif %}>System</a>
-    <a href="/wifi" {% if nav == 'wifi' %}aria-current="page"{% endif %}>Wi-Fi</a>
-    <a href="/account" {% if nav == 'account' %}aria-current="page"{% endif %}>Account</a>
+  <a class="brand" href="/"><img src="/static/icon.webp?v={{ version }}" alt="" width="34" height="34"> Perch</a>
+  <nav class="nav" aria-label="Main">
+    <a class="nav-link" href="/" {% if nav == 'clips' %}aria-current="page"{% endif %}>{{ icon('clips') }}<span>Clips</span></a>
+    <a class="nav-link" href="/activity" {% if nav == 'activity' %}aria-current="page"{% endif %}>{{ icon('activity') }}<span>Activity</span></a>
+    <a class="nav-link" href="/camera" {% if nav == 'camera' %}aria-current="page"{% endif %}>{{ icon('camera') }}<span>Camera</span></a>
+    <a class="nav-link" href="/wifi" {% if nav == 'wifi' %}aria-current="page"{% endif %}>{{ icon('wifi') }}<span>Wi-Fi</span></a>
+    <a class="nav-link" href="/system" {% if nav == 'system' %}aria-current="page"{% endif %}>{{ icon('system') }}<span>System</span></a>
   </nav>
   <div class="topbar-actions">
     {% if sim %}
-    <form method="post" action="/sim/bird"><button class="btn btn-sim" type="submit">Send a bird</button></form>
+    <form method="post" action="/sim/bird" data-done="A bird is on its way. Its clip shows up in about 10 seconds.">
+      <button class="btn btn-sim" type="submit" data-busy="Sending…">{{ icon('bird') }}<span>Send a bird</span></button>
+    </form>
     {% endif %}
-    <form method="post" action="/logout"><button class="btn btn-quiet" type="submit">Log out</button></form>
+    <details class="menu">
+      <summary aria-label="Account and theme"><span class="avatar"{% if nav == 'account' %} aria-current="page"{% endif %}>{{ user.username[:1]|upper }}</span></summary>
+      <div class="menu-panel">
+        <div class="menu-who">
+          <span class="avatar" aria-hidden="true">{{ user.username[:1]|upper }}</span>
+          <div><strong>{{ user.username }}</strong><span>{{ settings.device_id }}</span></div>
+        </div>
+        <div class="menu-label" id="theme-label">Theme</div>
+        <div class="menu-theme">
+          <div class="segmented segmented-block" role="group" aria-labelledby="theme-label">
+            <button type="button" data-theme-choice="light" aria-pressed="false">{{ icon('sun') }}Light</button>
+            <button type="button" data-theme-choice="dark" aria-pressed="false">{{ icon('moon') }}Dark</button>
+            <button type="button" data-theme-choice="system" aria-pressed="true">{{ icon('auto') }}System</button>
+          </div>
+        </div>
+        <a class="menu-item" href="/account" {% if nav == 'account' %}aria-current="page"{% endif %}>{{ icon('user') }}Account and password</a>
+        <form method="post" action="/logout"><button class="menu-item" type="submit">{{ icon('logout') }}Log out</button></form>
+      </div>
+    </details>
   </div>
 </header>
+{% endif %}
+<main id="main" class="{% block main_class %}page{% endblock %}">
+{% if user %}
 {% if sim %}
-<div class="banner banner-sim">
-  <strong>Simulation.</strong> Simulated camera; uploads go to a local S3 stand-in at <code>{{ sim.endpoint }}</code>, bucket <code>{{ sim.bucket }}</code>.
-</div>
+<details class="callout callout-sim">
+  <summary>{{ icon('spark') }}<span>Simulated camera and storage</span>{{ icon('right', 'chev') }}</summary>
+  <p>Simulated camera; uploads go to a local S3 stand-in at <code>{{ sim.endpoint }}</code>, bucket <code>{{ sim.bucket }}</code>.</p>
+</details>
 {% endif %}
 {% if net and net.mode == 'setup' and nav != 'wifi' %}
-<div class="banner banner-warn">
-  <strong>Wi-Fi setup mode.</strong> Perch's hotspot {{ net.hotspot_name }} is on. It's still recording; clips upload once it's back on Wi-Fi. <a href="/wifi">Set up Wi-Fi</a>
+<div class="callout callout-warn" role="status">
+  {{ icon('hotspot') }}
+  <span class="callout-text"><strong>Wi-Fi setup mode.</strong> Perch's hotspot {{ net.hotspot_name }} is on. It's still recording; clips upload once it's back on Wi-Fi.</span>
+  <a class="btn btn-small" href="/wifi">Set up Wi-Fi</a>
 </div>
 {% endif %}
 {% if user.must_change_password %}
-<div class="banner banner-warn">
-  You're using the default password. <a href="/account">Change it</a> before putting Perch outdoors.
+<div class="callout callout-warn" role="status">
+  {{ icon('lock') }}
+  <span class="callout-text">You're using the default password. Change it before putting Perch outdoors.</span>
+  {% if nav != 'account' %}<a class="btn btn-small" href="/account">Change it</a>{% endif %}
 </div>
 {% endif %}
 {% endif %}
-<main class="{% block main_class %}page{% endblock %}">
 {% block content %}{% endblock %}
 </main>
 {% if user %}
 <footer class="footer">Perch {{ version }} · {{ settings.device_id }}</footer>
 {% endif %}
+<div class="toasts" id="toasts" aria-live="polite"></div>
 </body>
 </html>

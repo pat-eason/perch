@@ -1,29 +1,41 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon with context %}
 {% block title %}Wi-Fi{% endblock %}
 {% block content %}
-<section class="panel form-narrow switching">
+<section class="panel switching">
   {% if kind == 'join' %}
-  <h2>Joining {{ ssid }}…</h2>
-  <p>Perch is leaving {% if from_setup %}its setup hotspot{% else %}its current network{% endif %} to join <strong>{{ ssid }}</strong>. This page stops working when it does.</p>
-  <ol>
-    <li>Connect this phone or computer to <strong>{{ ssid }}</strong>.</li>
-    <li>Open <a href="{{ dashboard_url }}">{{ dashboard_url }}</a>.</li>
+  <div class="hero hero-blue">
+    <span class="hero-icon is-live">{{ icon('wifi') }}</span>
+    <div class="hero-text">
+      <h2>Joining {{ ssid }}…</h2>
+      <p>Perch is leaving {% if from_setup %}its setup hotspot{% else %}its current network{% endif %} to join <strong>{{ ssid }}</strong>. This page stops working when it does.</p>
+    </div>
+  </div>
+  <ol class="steps">
+    <li><span>Connect this phone or computer to <strong>{{ ssid }}</strong>.</span></li>
+    <li><span>Open <a href="{{ dashboard_url }}">{{ dashboard_url }}</a>.</span></li>
   </ol>
-  <p class="muted small">If Perch can't join, it turns <strong>{{ net.hotspot_name }}</strong> back on within about a minute. Join that again to see what went wrong.</p>
+  <p class="muted small panel-note">If Perch can't join, it turns <strong>{{ net.hotspot_name }}</strong> back on within about a minute. Join that again to see what went wrong.</p>
   {% else %}
-  <h2>Starting setup mode…</h2>
-  <p>In a few seconds Perch leaves its current network and turns on <strong>{{ net.hotspot_name }}</strong>. This page stops working when it does.</p>
-  <ol>
-    <li>Join <strong>{{ net.hotspot_name }}</strong>, password <code>{{ settings.hotspot_password }}</code>.</li>
-    <li>The setup page opens by itself. If it doesn't, open <a href="http://{{ portal }}/wifi">http://{{ portal }}/wifi</a>.</li>
+  <div class="hero hero-wait">
+    <span class="hero-icon is-live">{{ icon('hotspot') }}</span>
+    <div class="hero-text">
+      <h2>Starting setup mode…</h2>
+      <p>In a few seconds Perch leaves its current network and turns on <strong>{{ net.hotspot_name }}</strong>. This page stops working when it does.</p>
+    </div>
+  </div>
+  <ol class="steps">
+    <li><span>Join <strong>{{ net.hotspot_name }}</strong>, password <code>{{ settings.hotspot_password }}</code>.</span></li>
+    <li><span>The setup page opens by itself. If it doesn't, open <a href="http://{{ portal }}/wifi">http://{{ portal }}/wifi</a>.</span></li>
   </ol>
   {% endif %}
-  <p class="muted small" id="progress" role="status">Waiting for Perch…</p>
+  <p class="progress-note small" role="status"><span class="spinner" id="progress-spin" aria-hidden="true"></span><span id="progress">Waiting for Perch…</span></p>
 </section>
 <script>
 (() => {
   const kind = {{ kind|tojson }};
   const progress = document.getElementById("progress");
+  const spin = document.getElementById("progress-spin");
   setInterval(async () => {
     try {
       const r = await fetch("/api/wifi", { cache: "no-store" });
@@ -32,6 +44,7 @@
       if (kind === "join" ? state.mode !== "joining" : state.mode === "setup") location.href = "/wifi";
     } catch (e) {
       progress.textContent = "Perch has left this network. Follow the steps above.";
+      spin.hidden = true;
     }
   }, 2000);
 })();

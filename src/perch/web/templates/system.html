@@ -1,18 +1,20 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon with context %}
 {% block title %}System{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>System</h1><p class="muted">{{ settings.device_id }} · Perch {{ version }}</p></div></div>
 
+{% set disk_pct = (disk_free / disk_total * 100)|round|int if disk_total else 0 %}
 <div class="stats">
-  <div class="stat"><div class="stat-value">{{ stats.total }}</div><div class="stat-label">Clips</div></div>
-  <div class="stat"><div class="stat-value">{{ stats.pending }}</div><div class="stat-label">Waiting to upload</div></div>
-  <div class="stat"><div class="stat-value">{{ (disk_free / disk_total * 100)|round|int }}%</div><div class="stat-label">Disk free</div></div>
-  <div class="stat"><div class="stat-value">{% if cpu_temp is not none %}{{ '%.0f'|format(cpu_temp) }} °C{% else %}—{% endif %}</div><div class="stat-label">CPU temperature</div></div>
+  <div class="stat"><div class="stat-label">{{ icon('clips') }}Clips</div><div class="stat-value">{{ stats.total }}</div></div>
+  <div class="stat"><div class="stat-label">{{ icon('cloud') }}Waiting to upload</div><div class="stat-value">{{ stats.pending }}</div></div>
+  <div class="stat"><div class="stat-label">{{ icon('disk') }}Disk free</div><div class="stat-value">{{ disk_pct }}<small>%</small></div></div>
+  <div class="stat"><div class="stat-label">{{ icon('thermo') }}CPU temperature</div><div class="stat-value">{% if cpu_temp is not none %}{{ '%.0f'|format(cpu_temp) }}<small> °C</small>{% else %}—{% endif %}</div></div>
 </div>
 
 <div class="two-col">
 <section class="panel">
-  <h2>Storage and uploads</h2>
+  <h2><span class="glyph glyph-blue">{{ icon('cloud') }}</span>Storage and uploads</h2>
   <dl class="details">
     <dt>Clips on device</dt><dd>{{ stats.total - stats.remote_only }} ({{ stats.local_bytes|filesize }})</dd>
     <dt>In Spaces only</dt><dd>{{ stats.remote_only }}</dd>
@@ -29,12 +31,12 @@
 </section>
 
 <section class="panel">
-  <h2>Device</h2>
+  <h2><span class="glyph">{{ icon('system') }}</span>Device</h2>
   <dl class="details">
     <dt>Uptime</dt><dd>{{ uptime|duration if uptime is not none else '—' }}</dd>
     <dt>Load (1 min)</dt><dd>{{ '%.2f'|format(load) if load is not none else '—' }}</dd>
     <dt>Memory</dt><dd>{% if memory %}{{ '%.0f'|format(memory[0]) }} MB used of {{ '%.0f'|format(memory[1]) }} MB{% else %}—{% endif %}</dd>
-    <dt>Power</dt><dd>{% if not throttle_checked %}—{% elif throttled %}{% for t in throttled %}<span class="badge badge-bad">{{ t }}</span> {% endfor %}{% else %}No undervoltage or throttling reported{% endif %}</dd>
+    <dt>Power</dt><dd>{% if not throttle_checked %}—{% elif throttled %}{% for t in throttled %}<span class="badge badge-bad">{{ t }}</span> {% endfor %}{% else %}<span class="badge badge-ok">OK</span> No undervoltage or throttling reported{% endif %}</dd>
     <dt>Wi-Fi</dt><dd>{% if wifi %}{{ wifi.ssid or wifi.interface }}{% if wifi.signal_dbm is not none %}, {{ '%.0f'|format(wifi.signal_dbm) }} dBm{% endif %}{% else %}—{% endif %}</dd>
     <dt>Clock</dt><dd>{% if clock_synced is none %}Not checked on this system{% elif clock_synced %}Synced{% else %}<span class="badge badge-bad">Not synced</span>{% endif %}</dd>
     <dt>Time zone</dt><dd>{{ settings.timezone or 'System default' }}</dd>
@@ -42,15 +44,39 @@
 </section>
 </div>
 
+{# Settings in small groups rather than one long list. Anything not named here lands in "Other". #}
+{% set groups = [
+  ('Identity and time', ['device_id', 'timezone']),
+  ('Camera', ['video_width', 'video_height', 'framerate', 'bitrate', 'lens_position']),
+  ('Motion detection', ['motion_width', 'motion_height', 'motion_fps', 'motion_pixel_threshold', 'motion_area_threshold', 'motion_max_area', 'motion_trigger_frames', 'motion_region']),
+  ('Clips', ['pre_roll_s', 'post_roll_s', 'min_motion_s', 'max_clip_s']),
+  ('Storage on the device', ['retention_days', 'min_free_fraction', 'emergency_free_fraction']),
+  ('DigitalOcean Spaces', ['spaces_endpoint', 'spaces_region', 'spaces_bucket', 'spaces_key', 'spaces_secret']),
+  ('Wi-Fi setup and hardware', ['setup_after_s', 'setup_timeout_s', 'hotspot_password', 'setup_button_gpio', 'status_led_gpio']),
+] %}
+{% set listed = groups|map(attribute=1)|sum(start=[]) %}
+{% set others = settings_table|reject('in', listed)|list %}
 <section class="panel">
-  <h2>Settings</h2>
-  <p class="muted small">Change these with <code>perch set NAME VALUE</code> on the device. A settings page comes in a later milestone.</p>
-  <table class="table table-settings">
-    <tbody>
-    {% for key, value in settings_table.items() %}
-      <tr><td><code>{{ key }}</code></td><td>{{ value if value not in (none, '') else '—' }}</td></tr>
+  <div class="panel-head">
+    <h2><span class="glyph glyph-blue">{{ icon('sliders') }}</span>Settings</h2>
+  </div>
+  <p class="muted small">Change these with <code>perch set NAME VALUE</code> on the device. Focus and motion are on the <a href="/camera">Camera</a> page. A full settings page comes in a later milestone.</p>
+  <div class="settings-groups">
+    {% for title, keys in groups + ([('Other', others)] if others else []) %}
+    {% set present = keys|select('in', settings_table)|list %}
+    {% if present %}
+    <div class="settings-group">
+      <h3>{{ title }}</h3>
+      <table class="table table-settings">
+        <tbody>
+        {% for key in present %}{% set value = settings_table[key] %}
+          <tr><td><code>{{ key }}</code></td><td>{{ value if value not in (none, '') else '—' }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
     {% endfor %}
-    </tbody>
-  </table>
+  </div>
 </section>
 {% endblock %}

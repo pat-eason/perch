@@ -1,50 +1,84 @@
 {% extends "base.html" %}
 {% from "_badges.html" import upload_badge, species_label %}
+{% from "_ui.html" import icon, scene with context %}
 {% block title %}Clips{% endblock %}
-{% block content %}
-<div class="page-head">
-  <div>
-    <h1>{% if day %}{{ day.strftime('%A, %B %-d') }}{% else %}All clips{% endif %}</h1>
-    <p class="muted">{{ total }} clip{{ '' if total == 1 else 's' }}</p>
-  </div>
-  <form class="day-picker" method="get" action="/">
-    <a class="btn btn-quiet" href="/?day={{ prev_day.isoformat() }}" aria-label="Previous day">‹</a>
-    <input type="date" name="day" value="{{ day.isoformat() if day else '' }}" max="{{ today.isoformat() }}" onchange="this.form.submit()">
-    {% if next_day %}<a class="btn btn-quiet" href="/?day={{ next_day.isoformat() }}" aria-label="Next day">›</a>{% endif %}
-    {% if day %}<a class="btn btn-quiet" href="/">All</a>{% endif %}
-  </form>
-</div>
-
-<a id="new-clips" class="new-clips" href="/" hidden>New clips — show them</a>
-
-{% if clips %}
-<div class="grid">
-  {% for c in clips %}
-  <a class="card" href="/clips/{{ c.name }}">
+{# i: the card's place in the list, so cards come in one after another (style.css). #}
+{% macro clip_card(c, short=false, i=0) -%}
+  <a class="card" href="/clips/{{ c.name }}" style="--i: {{ i }}">
     <div class="thumb">
+      {{ icon('bird', 'thumb-fallback') }}
       <img loading="lazy" src="/media/{{ c.name }}/thumb.jpg" alt="" onerror="this.remove()">
+      <span class="thumb-play">{{ icon('play', 'icon-fill') }}</span>
       <span class="thumb-duration">{{ c.duration_s|duration }}</span>
     </div>
     <div class="card-body">
       <div class="card-title">{{ species_label(c) }}</div>
-      <div class="card-meta">{{ fmt_time(c.started_at, '%b %-d · %-I:%M:%S %p') }}</div>
+      <div class="card-meta">{{ icon('clock') }}{{ fmt_time(c.started_at, '%-I:%M:%S %p' if short else '%b %-d · %-I:%M:%S %p') }}</div>
       <div class="badges">{{ upload_badge(c) }}{% if c.local_deleted_at %}<span class="badge">In Spaces only</span>{% endif %}</div>
     </div>
   </a>
-  {% endfor %}
+{%- endmacro %}
+{% block content %}
+<div class="page-head">
+  <div>
+    {% if not day %}<p class="eyebrow" data-greeting></p>{% endif %}
+    <h1>{% if day %}{{ day.strftime('%A, %B %-d') }}{% else %}All clips{% endif %}</h1>
+    <p class="muted">{{ total }} clip{{ '' if total == 1 else 's' }}{% if day and day == today %} today{% endif %}</p>
+  </div>
+  <form class="day-picker" method="get" action="/">
+    <a class="btn btn-icon" href="/?day={{ prev_day.isoformat() }}" aria-label="Previous day">{{ icon('left') }}</a>
+    <input type="date" name="day" aria-label="Show one day" value="{{ day.isoformat() if day else '' }}" max="{{ today.isoformat() }}" onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()">
+    {% if next_day %}<a class="btn btn-icon" href="/?day={{ next_day.isoformat() }}" aria-label="Next day">{{ icon('right') }}</a>
+    {% elif day %}<span class="btn btn-icon" aria-hidden="true" style="visibility: hidden">{{ icon('right') }}</span>{% endif %}
+    {% if day %}<a class="btn" href="/">All days</a>{% endif %}
+  </form>
 </div>
+
+<a id="new-clips" class="new-clips" href="/" hidden>{{ icon('refresh') }}New clips — show them</a>
+
+{% if clips %}
+{% if day %}
+<div class="grid">
+  {% for c in clips %}{{ clip_card(c, short=true, i=loop.index0) }}{% endfor %}
+</div>
+{% else %}
+{# Group by day: Today, Yesterday, then dates. #}
+{% set ns = namespace(day=None, i=0) %}
+{% for c in clips %}
+  {% set key = fmt_time(c.started_at, '%Y-%m-%d') %}
+  {% if key != ns.day %}
+    {% if ns.day is not none %}</div></section>{% endif %}
+    {% set ns.day = key %}
+<section class="day-group" aria-label="{{ fmt_time(c.started_at, '%A, %B %-d') }}">
+  <h2 class="group-title" style="--i: {{ ns.i }}">{% set ns.i = ns.i + 1 %}{% if key == today.isoformat() %}Today{% elif key == prev_day.isoformat() %}Yesterday{% else %}{{ fmt_time(c.started_at, '%A') }}{% endif %} <span>{{ fmt_time(c.started_at, '%B %-d') }}</span></h2>
+  <div class="grid">
+  {% endif %}
+  {{ clip_card(c, short=true, i=ns.i) }}{% set ns.i = ns.i + 1 %}
+{% endfor %}
+  </div>
+</section>
+{% endif %}
 {% if pages > 1 %}
-<nav class="pager">
+<nav class="pager" aria-label="Pages">
   {% set day_q = '&day=' ~ day.isoformat() if day else '' %}
-  {% if page > 1 %}<a class="btn btn-quiet" href="/?page={{ page - 1 }}{{ day_q }}">Newer</a>{% endif %}
+  {% if page > 1 %}<a class="btn" href="/?page={{ page - 1 }}{{ day_q }}">{{ icon('left') }}Newer</a>{% endif %}
   <span class="muted">Page {{ page }} of {{ pages }}</span>
-  {% if page < pages %}<a class="btn btn-quiet" href="/?page={{ page + 1 }}{{ day_q }}">Older</a>{% endif %}
+  {% if page < pages %}<a class="btn" href="/?page={{ page + 1 }}{{ day_q }}">Older{{ icon('right') }}</a>{% endif %}
 </nav>
 {% endif %}
 {% else %}
 <div class="empty">
-  <p><strong>No clips {% if day %}on this day{% else %}yet{% endif %}.</strong></p>
-  <p class="muted">Clips appear here when the camera sees a bird.{% if sim %} Use <em>Send a bird</em> to make one now; it shows up about 10 seconds later.{% endif %}</p>
+  {{ scene() }}
+  <h2>No clips {% if day %}on this day{% else %}yet{% endif %}</h2>
+  <p class="muted">{% if day %}Nobody stopped by on {{ day.strftime('%A, %B %-d') }}. Try another day.{% else %}Clips appear here when the camera sees a bird. Fill the feeder, and your first visitor will show up here.{% endif %}</p>
+  {% if sim %}
+  <p class="muted small">This is the simulator: use <em>Send a bird</em> to make one now; it shows up about 10 seconds later.</p>
+  <form method="post" action="/sim/bird" data-done="A bird is on its way. Its clip shows up in about 10 seconds.">
+    <button class="btn btn-primary" type="submit" data-busy="Sending…">{{ icon('bird') }}Send a bird</button>
+  </form>
+  {% elif day %}
+  <a class="btn" href="/">See all clips</a>
+  {% endif %}
 </div>
 {% endif %}
 

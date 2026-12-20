@@ -1,59 +1,75 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon, scene with context %}
 {% block title %}Activity{% endblock %}
+{% macro hour(h) -%}{{ ((h + 11) % 12) + 1 }} {{ 'am' if h < 12 else 'pm' }}{%- endmacro %}
 {% block content %}
 <div class="page-head">
   <div>
     <h1>Activity</h1>
     <p class="muted">Visits in the last {{ days }} days</p>
   </div>
-  <nav class="segmented">
+  <nav class="segmented" aria-label="Period">
     {% for n in (7, 14, 30, 90) %}<a href="/activity?days={{ n }}" {% if n == days %}aria-current="page"{% endif %}>{{ n }} days</a>{% endfor %}
   </nav>
 </div>
 
 <div class="stats">
-  <div class="stat"><div class="stat-value">{{ total }}</div><div class="stat-label">Visits</div></div>
-  <div class="stat"><div class="stat-value">{{ '%.1f'|format(total / days) }}</div><div class="stat-label">Per day</div></div>
-  <div class="stat"><div class="stat-value">{% if busiest_hour is not none %}{{ ((busiest_hour + 11) % 12) + 1 }} {{ 'am' if busiest_hour < 12 else 'pm' }}{% else %}—{% endif %}</div><div class="stat-label">Busiest hour</div></div>
-  <div class="stat"><div class="stat-value">{{ species|length }}</div><div class="stat-label">Species seen</div></div>
+  <div class="stat"><div class="stat-label">{{ icon('bird') }}Visits</div><div class="stat-value">{{ total }}</div></div>
+  <div class="stat"><div class="stat-label">{{ icon('calendar') }}Per day</div><div class="stat-value">{{ '%.1f'|format(total / days) }}</div></div>
+  <div class="stat"><div class="stat-label">{{ icon('clock') }}Busiest hour</div><div class="stat-value">{% if busiest_hour is not none %}{{ ((busiest_hour + 11) % 12) + 1 }} <small>{{ 'am' if busiest_hour < 12 else 'pm' }}</small>{% else %}—{% endif %}</div></div>
+  <div class="stat"><div class="stat-label">{{ icon('leaf') }}Species seen</div><div class="stat-value">{{ species|length }}</div></div>
 </div>
 
+{% set label_every = 1 if days <= 14 else 3 if days <= 31 else 10 %}
 <section class="panel">
-  <h2>Visits per day</h2>
+  <div class="chart-head">
+    <h2><span class="glyph glyph-blue">{{ icon('activity') }}</span>Visits per day</h2>
+    {% if total %}<span class="muted small">Tap a day to see its clips</span>{% endif %}
+  </div>
   {% if total %}
-  <div class="bars bars-days" role="img" aria-label="Visits per day">
+  <div class="bars bars-days{% if days > 31 %} bars-dense{% endif %}" role="img" aria-label="Visits per day">
     {% for d, n in per_day %}
     <a class="bar-col" href="/?day={{ d.isoformat() }}" title="{{ d.strftime('%a %b %-d') }}: {{ n }} visit{{ '' if n == 1 else 's' }}">
-      <span class="bar-value">{{ n if n else '' }}</span>
-      <span class="bar" style="height: {{ (n / max_day * 100) if max_day else 0 }}%"></span>
-      <span class="bar-label">{{ d.strftime('%-d') }}</span>
+      {% if days <= 14 %}<span class="bar-value">{{ n if n else '' }}</span>{% endif %}
+      <span class="bar{% if not n %} bar-zero{% elif n == max_day %} bar-peak{% endif %}" style="height: {{ (n / max_day * 100) if max_day else 0 }}%; animation-delay: {{ loop.index0 * (8 if days <= 31 else 3) }}ms"></span>
+      <span class="bar-label">{% if (loop.revindex0) % label_every == 0 %}{{ d.strftime('%-d') }}{% endif %}</span>
     </a>
     {% endfor %}
   </div>
-  {% else %}<p class="muted">No visits in this period.</p>{% endif %}
+  {% else %}
+  <div class="empty-inline">
+    {{ scene('scene-small') }}
+    <h3>A quiet spell</h3>
+    <p class="muted">No visits in this period. Fresh seed and a clear view of the perch usually bring birds back within a few days.</p>
+    {% if days < 90 %}<a class="btn" href="/activity?days=90">Look back 90 days</a>{% endif %}
+  </div>
+  {% endif %}
 </section>
 
+{% if total %}
+<div class="two-col">
 <section class="panel">
-  <h2>Time of day</h2>
-  {% if total %}
-  <div class="bars bars-hours" role="img" aria-label="Visits by hour of day">
+  <div class="chart-head">
+    <h2><span class="glyph">{{ icon('clock') }}</span>Time of day</h2>
+    {% if busiest_hour is not none %}<span class="muted small">Busiest around {{ hour(busiest_hour) }}</span>{% endif %}
+  </div>
+  <div class="bars bars-hours bars-dense" role="img" aria-label="Visits by hour of day">
     {% for n in per_hour %}
-    <div class="bar-col" title="{{ ((loop.index0 + 11) % 12) + 1 }} {{ 'am' if loop.index0 < 12 else 'pm' }}: {{ n }}">
-      <span class="bar" style="height: {{ (n / max_hour * 100) if max_hour else 0 }}%"></span>
-      <span class="bar-label">{% if loop.index0 % 3 == 0 %}{{ ((loop.index0 + 11) % 12) + 1 }}{{ 'a' if loop.index0 < 12 else 'p' }}{% endif %}</span>
+    <div class="bar-col" title="{{ hour(loop.index0) }}: {{ n }}">
+      <span class="bar{% if not n %} bar-zero{% elif n == max_hour %} bar-peak{% endif %}" style="height: {{ (n / max_hour * 100) if max_hour else 0 }}%; animation-delay: {{ loop.index0 * 6 }}ms"></span>
+      <span class="bar-label">{% if loop.index0 % 6 == 0 %}{{ ((loop.index0 + 11) % 12) + 1 }}{{ 'a' if loop.index0 < 12 else 'p' }}{% endif %}</span>
     </div>
     {% endfor %}
   </div>
-  {% else %}<p class="muted">No visits in this period.</p>{% endif %}
 </section>
 
 <section class="panel">
-  <h2>Species</h2>
+  <h2><span class="glyph glyph-blue">{{ icon('leaf') }}</span>Species</h2>
   {% if species %}
-  <table class="table">
+  <table class="table species-table">
     <tbody>
     {% for name, n in species %}
-      <tr><td>{{ name }}</td><td class="num">{{ n }}</td></tr>
+      <tr><td>{{ name }}</td><td><span class="meter"><i style="width: {{ n / species[0][1] * 100 }}%"></i></span></td><td class="num">{{ n }}</td></tr>
     {% endfor %}
     </tbody>
   </table>
@@ -61,4 +77,6 @@
   <p class="muted">No species identified yet. Species ID is a later milestone; visits are still counted above.</p>
   {% endif %}
 </section>
+</div>
+{% endif %}
 {% endblock %}

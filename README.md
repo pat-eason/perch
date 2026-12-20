@@ -39,6 +39,8 @@ The **Camera** tab shows a live view. In the simulator, the focus slider blurs t
 
 **Light and dark:** The dashboard follows your phone or computer's light or dark setting. To choose one yourself, open the menu under your initial (top right), or the Account page, and pick **Light**, **Dark** or **System**. The choice is kept in that browser only, in `localStorage`, and applied before the page draws, so there's no flash.
 
+**Fonts and the login birds:** The dashboard loads nothing from the internet. Its fonts, [Stint Ultra Expanded](https://fonts.google.com/specimen/Stint+Ultra+Expanded) and [Pontano Sans](https://fonts.google.com/specimen/Pontano+Sans), are served from the device under the SIL Open Font License 1.1. The birds behind the login page are [Vanta.js](https://www.vantajs.com/) on [three.js](https://threejs.org/) r134, both MIT-licensed; they're left out when the device asks for reduced motion. The licences are next to the files in `src/perch/web/static/`.
+
 Simulator options:
 
 | Option | What it does |
