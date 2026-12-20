@@ -41,12 +41,12 @@ Prices are approximate, in USD.
 | Part | Notes | ~$ |
 |---|---|---|
 | Raspberry Pi Zero 2 WH | Replaces the Zero W for the feeder. The WH has the GPIO header fitted; a plain 2 W needs one soldered on. | 15–18 |
-| Raspberry Pi Camera Module 3, standard (not Wide, not NoIR) | 12 MP, autofocus, HDR. Focuses from 10 cm. Its 75° view keeps birds large in the frame, which helps ID. | 25 |
-| Pi Zero camera cable, 22→15 pin | Pick a length that suits the enclosure. Not needed with the 3B. | 4 |
+| Raspberry Pi Camera Module 3 **Wide** (not NoIR) | 12 MP, autofocus, HDR, 102° view. It sits in the middle of the seed window, about 12 cm (4¾ in) from the perch, so it needs the Wide's 5 cm close focus and wide view to take in the whole tray. | 35 |
+| Pi Zero camera cable, 22→15 pin, 300 mm | From the camera tube to the Pi box. Not needed with the 3B. | 4 |
 | High-endurance microSD, 64–128 GB | For example SanDisk High Endurance or Samsung PRO Endurance. Ordinary cards wear out under constant video writes. | 15–25 |
 | Heatsink for the Zero 2 W | | 3 |
 | BME280 temperature/humidity sensor | Enclosure health on the dashboard. | 8 |
-| Momentary push button, jumper wires | Setup-mode button. | 3 |
+| 3 waterproof 12 mm momentary push buttons, green and amber 5 mm LEDs, two 330 Ω resistors, jumper wires | BATT, POWER and SETUP buttons; PWR (power) and ACT (activity) lights. They're on the service box at the back. | 15 |
 
 **Solar power**
 
@@ -54,13 +54,12 @@ Prices are approximate, in USD.
 |---|---|---|
 | UUGear Witty Pi 4 (full size, not the Mini) | Takes 12 V directly (6–30 V input) and supplies the Pi's 5 V. Shuts the Pi down cleanly at night and powers it on before sunrise. Its clock replaces a separate RTC module. Draws about 0.5 mA while the Pi is off. | 35 |
 | 12 V LiFePO4 battery, 12 Ah, with low-temperature charge protection | About 150 Wh, roughly 4 days with no sun. For long freezes, see [Power](#power). | 45–70 |
-| 12 V monocrystalline solar panel, 50 W | About twice what a sunny southern winter needs. That leaves room to run around the clock later, and covers hot days, when panels produce less. | 45–60 |
-| Victron SmartSolar MPPT 75/10 charge controller | LiFePO4 charging profile, stops charging in freezing weather, and a load output that disconnects at low voltage. The Pi reads its live data over Bluetooth, so no extra wiring. | 65–80 |
-| Inline blade fuse holder and 10 A fuse | On the battery's positive lead. | 8 |
-| MC4 panel extension cable; 18 AWG outdoor two-conductor cable | Panel to controller; controller to the feeder's junction box. | 20–30 |
-| Weatherproof box for the battery and controller, about 250×200×100 mm | At the base of the pole, or on the panel's post. | 20–30 |
-| Solar panel mounting bracket with adjustable tilt | | 15–25 |
-| 40-pin GPIO header extender or splitter | Only if the Witty Pi leaves no room to connect the BME280 and setup button. | 5 |
+| 2 × 12 V monocrystalline solar panels, 20 W, about 15 × 13½ in (no bigger than 15½ × 14¼ in) | One on each roof slope, wired in parallel. See [Power](#power). | 50–70 |
+| Victron SmartSolar MPPT 75/10 charge controller | LiFePO4 charging profile, and a load output that disconnects at low voltage. The Pi reads its live data over Bluetooth, so no extra wiring. It only stops charging in freezing weather with an extra Victron Battery Sense; the battery's own protection does that job here. | 65–80 |
+| Inline blade fuse holders, one 15 A and one 5 A fuse | 15 A on the battery's lead to the Victron (Victron asks for 15–20 A on the 75/10); 5 A on its lead to the USB-C charger. | 12 |
+| USB-C PD charger board for 4S LiFePO4 (14.6 V), with 4 level lights and a button, IP2368/IP2369-type | Charges the battery from a USB-C laptop charger, and shows the battery level. See [Charging over USB-C](#charging-over-usb-c). | 10–20 |
+| Waterproof USB-C panel socket with cap, PD-rated (20 V, 3 A or more) | The charging port, under the service box. | 8–12 |
+| 14 AWG red and black wire, 6 ft of 18/2 outdoor cable, 2 ft of 5-conductor cable, crimp connectors, lever connectors | Battery leads; Victron to the Pi box; battery to the USB-C charger; Pi box to the service box. | 25–35 |
 
 A budget alternative to the Victron is a generic 10 A PWM controller with a LiFePO4 setting (about $20). It charges less efficiently, and the Pi can't read battery data from it.
 
@@ -68,16 +67,21 @@ A budget alternative to the Victron is a generic 10 A PWM controller with a LiFe
 
 | Part | Notes | ~$ |
 |---|---|---|
-| IP65 ABS junction box, about 150×100×70 mm | Holds the Pi and camera. | 12 |
-| Clear acrylic sheet, 2–3 mm, plus silicone sealant | Window for the camera. | 8 |
-| PG7 or PG9 cable gland | Where the power cable enters. | 3 |
+| IP65 ABS box, about 100×68×50 mm | The Pi box: Pi, Witty Pi and BME280, on the back of the partition. | 8 |
+| IP65 box with a clear lid, about 115×90×55 mm | The service box on the back gable: USB-C charger, lights and buttons. | 12 |
+| Clear acrylic sheet, 2–3 mm, 11 × 14 in, plus silicone sealant | The seed window, and a small strip the camera mounts on. | 10 |
+| 2 in PVC pipe, 2 ft | The camera tube through the seed hopper. | 6 |
+| 8 PG7 cable glands | Four for the panels' leads through the roof, two into the Pi box, two from the service box. | 10 |
 | M12 breather vent (pressure-equalizing membrane) | Stops condensation fogging the window. | 5 |
 | Silica gel packs | Replace each season. | 5 |
 | M2.5 nylon standoff kit | Mounts the Pi inside the box. | 8 |
-| Untreated cedar boards (1×6), stainless screws, exterior wood glue | Feeder body, tray and roof. | 30–40 |
-| 3/8" hardwood dowel | Perch rail at a fixed focus distance. | 3 |
-| Feeder pole or 4×4 post, with mount | A rigid mount causes fewer false triggers than a hanging feeder. | 20–30 |
-| Squirrel/raccoon baffle | | 15–25 |
+| Untreated cedar: one 6 ft 1×10, one 4 ft 1×8, one 4 ft 1×2; a 2 × 4 ft sheet of ¼ in exterior plywood; stainless screws; Titebond III | Floor, walls, partition, gables, back door and tray sides; the roof boards. | 60–80 |
+| ⅜ in hardwood dowel, ½ in square dowel | The perch, and the tray's lip. | 6 |
+| 1½ in aluminium angle, 3 ft | The ridge cap. | 12 |
+| ¼-20 threaded rod (24 in), nuts, lock nut, fender washers, rubber washer, forged eye nut | The hanger: the feeder hangs from a rod through the ridge to the floor. | 15 |
+| Heavy-duty feeder pole with an arm reaching 16 in or more, rated 35 lb or more | The feeder weighs about 25 lb with seed. Most shepherd's crooks hold 10–15 lb, and a crook's hook is too close to the pole for the roof to turn. | 60–100 |
+| Chain and quick links; 8 solar Z-brackets; plumber's strap; foam weatherstrip; insect screen; clear outdoor silicone; exterior primer and paint | Hanging, the panels, the battery strap, sealing and finishing. | 45–60 |
+| Squirrel/raccoon baffle that fits the pole | | 15–25 |
 
 **Optional, later**
 
@@ -87,33 +91,46 @@ A budget alternative to the Victron is a generic 10 A PWM controller with a LiFe
 | INMP441 I2S microphone | Audio in clips; BirdNET later. | 6 |
 | USB Wi-Fi adapter with external antenna, plus micro-USB OTG adapter | Only if the signal at the feeder is weak. | 15 |
 
-**Rough total:** $75–85 for electronics (including the Zero 2 WH), $250–350 for solar power, and $110–140 for the enclosure and feeder.
+**Rough total:** about $700, not counting tools or the optional parts: about $370 of electronics and $330 from the hardware store, including a $60–100 feeder pole. The [shopping list](https://claude.ai/artifact/MHpW1HoeaqxWJ9UVVuGfiE) has the current prices, split into electronics (Amazon, AliExpress and Adafruit) and a hardware-store list. [SHOPPING.md](SHOPPING.md) is a copy of it in the repo.
 
 ### Physical layout
 
-- **Camera:** The junction box sits at the back of the feeder. The camera looks forward across the tray at a perch rail 15–25 cm from the lens. Lock focus at that distance: picamera2's `LensPosition` is 1 ÷ distance in metres, so 20 cm is `5.0`.
-- **Roof:** It covers both the tray and the box. This keeps seed dry, shades the lens and keeps rain off the window.
-- **Tray:** It needs drainage (mesh or drilled holes). A seed hopper behind or above the tray is optional.
-- **Orientation:** Face the camera away from the afternoon sun (roughly north in the northern hemisphere), so birds aren't backlit.
-- **Mounting:** On a pole about 5 ft high, with the baffle below the feeder.
-- **Solar panel:** In full sun, facing south and tilted steeply for the low winter sun (about your latitude plus 15°). It can sit on top of the feeder pole, doubling as the roof, or on its own post nearby. The battery box goes at the base of the pole.
+The feeder is a little cedar house with a pitched roof, hung from the arm of a feeder pole. A solar panel lies on each roof slope, and everything else is inside. The [picture instructions](docs/assembly/perch-assembly.pdf) (PDF; source: [docs/assembly/index.html](docs/assembly/index.html)) show the build step by step.
+
+- **Shape:** About 23 in wide with the panels, 18 in deep and 17 in tall. The walls are 10¾ in apart outside, under a 45° gabled roof of ¼ in plywood with an aluminium ridge cap. From front to back:
+  - **Tray:** the floor sticks out 4 in at the front, with a lip and a perch across it.
+  - **Seed hopper:** 3 in deep, behind a clear acrylic window. Seed spills out under the window into the tray. It holds about 4 L (3½–5 lb of seed) and is filled through a hole in the front gable, under a swinging cover.
+  - **Electronics bay:** the back 6¼ in, behind a partition, closed by a screwed-on back door.
+- **Camera:** In a 2 in PVC tube through the middle of the hopper, so it looks out through the seed window like the Nook's. The tube keeps the seed out of its view; foam on the tube's rim seals it to the window. The perch is about 12 cm (4¾ in) from the lens: picamera2's `LensPosition` is 1 ÷ distance in metres, so about `8.5`.
+- **Roof and panels:** Two 20 W panels, one on each slope, on Z-brackets. See [Power](#power) for why two tilted panels beat one flat one on a feeder that turns.
+- **Hanger:** A ¼-20 threaded rod runs from under the floor up through the bay and the ridge to an eye nut on top. The floor carries the load, so nothing pulls on the roof or the panels.
+- **Bay:** The Pi box is on the back of the partition, left of the rod. The battery is strapped to the floor behind the rod, and the Victron is upright on the right-hand wall, terminals down, beside the battery and not above it.
+- **Service box:** A clear-lidded IP65 box on the back gable, under the roof's overhang: the PWR and ACT lights and the USB-C charger's level lights show through the lid. The USB-C port and the BATT, POWER and SETUP buttons face down on its bottom. See [Status light](#status-light) and [Charging over USB-C](#charging-over-usb-c).
+- **Keeping water out:** Wood alone isn't waterproof. Wind-driven rain and condensation still get in, so the bay is sealed and the Pi has its own IP65 box inside it:
+  - The roof overhangs 2¼ in at each end and about 4½ in at the sides. Its seams to the walls are siliconed, and the panels' leads come through it in cable glands, under the panels.
+  - The back door is the only way in. It's screwed on over foam weatherstrip, and never glued.
+  - The vents are screened ¾ in holes, low at the front and high at the back of each wall.
+  - The outside is primed and painted; the inside of the hopper stays bare.
+- **Swaying:** The camera, tray and perch move together, so a bird on the perch stays still in the picture. What moves is the background. Draw the motion area around the tray and perch on the dashboard's Camera page, so swaying leaves and shadows behind don't trigger clips.
+- **Weight:** About 25 lb with seed: panels about 7 lb, wood about 9 lb, battery about 3 lb, seed about 4 lb, the rest about 2 lb. Hang it from a pole rated 35 lb or more, with a baffle on the pole.
+- **Orientation:** It turns, and two sloped panels don't mind. If you can, face the window north so the sun never shines into the camera.
 - **Distance from cover:** About 10 ft from shrubs. That's close enough for birds to escape and far enough that cats can't ambush from cover.
 - **Heat:** In a southern summer, heat is the main risk, not cold.
-  - Keep both boxes in shade (a panel on top of the pole can shade them) and use light colors.
-  - Never leave the battery box in direct sun. LiFePO4 batteries wear faster when hot, and most stop charging above about 45–55 °C.
+  - The panels shade the roof, and the vents let hot air out. Never block them.
+  - LiFePO4 batteries wear faster when hot, and most stop charging above about 45–55 °C. The bay's BME280 reading on the dashboard shows how hot it gets.
   - The Zero 2 W slows itself down when it gets hot. The Witty Pi can also shut it down at a set temperature.
-  - Humid air makes condensation more likely, so the breather vent and silica gel matter.
+  - Humid air makes condensation more likely, so the breather vent and silica gel in the Pi box matter.
 
 ### Power
 
 The feeder runs on a solar panel and a battery. A Pi can't sleep the way the Nook's custom hardware does, so it powers off overnight instead. Birds don't feed in the dark, and winter nights are when power is scarcest.
 
 ```
-solar panel ─► charge controller ─► 12 V LiFePO4 battery
-                     │
-                     │ load output (disconnects if the battery gets too low)
-                     ▼
-               Witty Pi 4 (12 V → 5 V, clock, on/off schedule) ─► Pi Zero 2 WH
+2 solar panels ─► charge controller ─► 12 V LiFePO4 battery ◄── USB-C charger ◄── USB-C port
+(in parallel)            │
+                         │ load output (disconnects if the battery gets too low)
+                         ▼
+                   Witty Pi 4 (12 V → 5 V, clock, on/off schedule) ─► Pi Zero 2 WH
 ```
 
 **Daily schedule:** The Witty Pi powers the Pi on 30 minutes before sunrise. About an hour after sunset, Perch finishes its uploads and shuts down cleanly, and the Witty Pi cuts power. Times are calculated from your location with the `astral` library and reset each day.
@@ -133,13 +150,24 @@ Running around the clock instead would use about a third more energy in winter.
 
 | December sun | Example regions | Panel |
 |---|---|---|
-| 3+ PSH | US South and Southwest | 30 W |
+| 3+ PSH | US South and Southwest | 30 W flat, or two 20 W on a pitched roof |
 | About 2 PSH | Most of the US | 50 W |
 | 1–1.5 PSH | Pacific Northwest, Great Lakes, New England, UK | 100 W |
 
-Perch is in a mild, sunny southern climate, so it gets a 50 W panel. That's more than the table needs, but it costs only about $15 more than 30 W. It's enough to run around the clock, and it covers hot days, when panels produce less.
+Perch is in a mild, sunny southern climate, and the panels are the roof of a hanging feeder that turns in the wind. One tilted panel would face away from the sun half the time, so there's a 20 W panel on each 45° slope, wired in parallel. Whichever way the feeder points, in direct sun the pair collects at least 1.41 times what one panel lying flat would, and up to about 1.77 times when the ridge runs east–west. In a southern December that's about 53–65 Wh a day, against the 30–35 Wh the table needs. That's enough for the overnight-off schedule, but not for running around the clock all winter.
 
-**Battery:** A 12 V 12 Ah LiFePO4 battery holds about 150 Wh, roughly 4 days with no sun. LiFePO4 can't be charged below freezing (0 °C / 32 °F). Its built-in protection and the Victron both pause charging until it warms up, so in a long freeze it runs on its reserve. If your winters stay below freezing for days at a time, either get a bigger battery (20 Ah or more), or use a 12 V AGM lead-acid battery instead. AGM charges in the cold, but only about half its capacity is usable, so it needs to be 20 Ah or more, and it's much heavier. Perch's mild winters are fine for LiFePO4: the occasional freezing night doesn't matter, because charging happens in the daytime.
+**Battery:** A 12 V 12 Ah LiFePO4 battery holds about 150 Wh, roughly 4 days with no sun. LiFePO4 can't be charged below freezing (0 °C / 32 °F). The battery's built-in protection pauses charging until it warms up, so in a long freeze it runs on its reserve. (The Victron can do this too, but only with a Victron Battery Sense or a battery monitor that measures temperature.) If your winters stay below freezing for days at a time, either get a bigger battery (20 Ah or more), or use a 12 V AGM lead-acid battery instead. AGM charges in the cold, but only about half its capacity is usable, so it needs to be 20 Ah or more, and it's much heavier. Perch's mild winters are fine for LiFePO4: the occasional freezing night doesn't matter, because charging happens in the daytime.
+
+### Charging over USB-C
+
+The battery goes in charged, and the panels keep it topped up. A USB-C port under the service box charges it from a laptop charger: for the first charge, and after a long cloudy spell.
+
+- **Charger:** A USB-C PD charger board built on an IP2368/IP2369-type chip, set for 4 LiFePO4 cells in series (14.6 V full). It asks the charger for 20 V and charges at up to about 45 W, so an empty 12 Ah battery takes about 5 hours from a 45 W or bigger charger that supplies 20 V.
+- **Not through the Victron:** It connects straight to the battery through its own 5 A fuse. Victron advises against feeding its solar input from a power supply, because the controller can draw more than the supply can give.
+- **With the panels:** The board and the Victron can both charge at once; the battery's own protection stops charging when full. But running two chargers on one battery isn't covered in the chip's documentation, so check on the bench that the end-of-charge voltage stays at or below 14.6 V.
+- **Lights and the BATT button:** The board's four lights climb while it charges and stay on when the battery is full. They're off otherwise. Pressing BATT, wired across the board's own button, shows the battery level for a few seconds.
+- **Accuracy:** The board's level is a rough voltage reading. The dashboard shows the Victron's figure, which is better.
+- **Caveats:** These boards are power-bank chips, so they can also output from the USB-C port; a USB-A port, if the board has one, is left unused. Their standby draw isn't published: measure it on the bench. Some boards take a temperature sensor and then charge only between 0 and 45 °C.
 
 **Low battery:** Perch scales back as the battery drains (see [Power manager](#power-manager)). If it still runs low, the Witty Pi shuts the Pi down and restarts it once the voltage recovers. As a last resort, the controller's load output disconnects to protect the battery.
 
@@ -298,7 +326,7 @@ Changes from the steps above:
 
 ### Status light
 
-Two lights and two buttons, so the feeder can be checked at a glance from the ground.
+Two lights and two buttons in the service box on the back gable, so the feeder can be checked at a glance from the ground. (Its third button, BATT, belongs to the USB-C charger.)
 
 - **PWR (green):** wired straight to the Pi's 3.3 V pin, so it's on whenever the Pi has power.
 - **ACT (amber):** driven by Perch on GPIO 22 (`status_led_gpio`):
@@ -382,7 +410,7 @@ The test suite includes an end-to-end test of the same wiring: a simulated bird 
 
 ## Open decisions
 
-1. Power off overnight (the default), or run around the clock. The 50 W panel covers either, so this is just a setting.
+1. Power off overnight (the default), or run around the clock. The two 20 W panels cover overnight-off; around the clock is marginal in December, so it's a summer-only option.
 2. Wi-Fi signal strength at the install spot.
 3. Local time (the current default) or UTC in clip names.
 4. Spaces: region, bucket name, and whether old clips expire.
@@ -392,5 +420,8 @@ Decided:
 
 - 2026-12-19: The feeder board is a Pi Zero 2 WH (to buy). The Pi 3B is the development board until it arrives.
 - 2026-12-19: Solar and battery power. The install spot is more than 3 m from an outlet.
-- 2026-12-19: The climate is mild and sunny (US South), so the kit is a 50 W panel and a 12 Ah LiFePO4 battery. Summer heat, not cold, is the main risk.
+- 2026-12-19: The climate is mild and sunny (US South), so the kit is a 12 Ah LiFePO4 battery and a small panel. Summer heat, not cold, is the main risk.
+- 2026-12-19: The feeder hangs from a shepherd's crook. The 30 W panel is its roof, and the battery, controller and camera are in a sealed bay inside it. This replaces the earlier plan of a pole, a separate battery box and a 50 W panel on its own post.
 - 2026-12-19: PWR and ACT lights and POWER and SETUP buttons, in a small box under the floor.
+- 2026-12-19: The feeder is a gabled house like the Nook: the camera in a tube in the middle of the seed window, a 20 W panel on each roof slope, hung from a threaded rod through the ridge on a feeder pole's arm. This replaces the flat-roofed feeder with a 30 W panel on a shepherd's crook. The camera is now a Camera Module 3 Wide, for the 12 cm perch distance.
+- 2026-12-19: A USB-C port charges the battery, through its own charger board. The lights, buttons and charging port are in a clear-lidded service box on the back gable.

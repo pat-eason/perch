@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perch assembly instructions</title>
+<meta name="claude:search" content="Assembly instructions for Perch, a solar-powered bird-feeder camera shaped like a little house, drawn like a flat-pack furniture manual. Numbered steps with line drawings show how to cut the cedar, plywood and acrylic, build the gabled feeder with a seed hopper and a solar panel on each roof slope, fit the camera behind the seed window, mount the Raspberry Pi, battery, charge controller, USB-C charger and status lights, wire it, and hang it. Printable sheets with a parts inventory, tool list and wiring diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e8e6e1,#1c1c1b);--nav:light-dark(#111,#eee);--hl:#f0c419}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:#111;font:16px/1.5 'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);color:var(--nav);padding:10px max(16px,3vw);display:flex;gap:6px 18px;overflow-x:auto;white-space:nowrap;font-weight:600;font-size:14px}
+nav a{color:inherit;text-decoration:none;flex:none;padding:4px 0}
+nav a:hover{text-decoration:underline}
+.sheet{background:#fff;color:#111;max-width:1040px;margin:18px auto;padding:clamp(18px,4vw,48px);box-shadow:0 1px 4px rgba(0,0,0,.25);position:relative}
+.sheet>h2{font-size:clamp(26px,4vw,38px);line-height:1.05;margin:0 0 6px;font-weight:800}
+.sheet>.sub{margin:0 0 22px;color:#444;max-width:68ch}
+.pg{position:absolute;right:18px;bottom:12px;font-size:13px;color:#666}
+h3{font-size:18px;margin:26px 0 10px}
+.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
+svg text{font-family:inherit}
+.cover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.cover h1{font-size:clamp(44px,8vw,84px);line-height:.95;margin:0;font-weight:800;letter-spacing:-.02em}
+.cover .what{font-size:clamp(18px,2.4vw,24px);font-weight:600;margin:10px 0 18px}
+.cover ul{padding-left:18px;margin:0 0 14px}
+.badge{display:inline-flex;align-items:center;gap:8px;border:2px solid #111;border-radius:30px;padding:6px 14px;font-weight:600;margin:4px 6px 0 0;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:16px}
+.card{border:1.5px solid #111;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card p{margin:0;font-size:14px}
+.card b{font-size:15px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:14px}
+.tools figure{margin:0;text-align:center;font-size:13.5px}
+.tools svg{width:72px;height:72px;display:block;margin:0 auto 4px}
+.part{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:start;border:1.5px solid #111;border-radius:6px;padding:10px}
+.part .fig{grid-column:1/-1;min-height:70px;display:flex;align-items:center;justify-content:center}
+.lt{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 5px;border:2px solid #111;border-radius:17px;font-weight:800;font-size:16px}
+.part .q{font-weight:800;font-size:18px}
+.part p{margin:0;font-size:14px;color:#333}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:34px 40px}
+.step{border-top:3px solid #111;padding-top:12px;display:flex;flex-direction:column;gap:10px;break-inside:avoid}
+.step.wide{grid-column:1/-1}
+.sh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.n{font-size:52px;font-weight:800;line-height:.9}
+.hw{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.hw span{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #111;border-radius:4px;padding:3px 8px;font-size:14px;font-weight:600;white-space:nowrap}
+.hw svg{width:34px;height:10px}
+.cap{margin:0;font-size:15px}
+.cap li{margin:2px 0}
+.cap ol,.cap ul{margin:0;padding-left:20px}
+ol.cap,ul.cap{padding-left:20px}
+.note{background:#fff6cf;border-left:4px solid var(--hl);padding:8px 12px;font-size:14.5px;margin:0}
+.boards .fig{margin:6px 0 18px}.boards .fig svg{margin:0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border-bottom:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}
+th{border-bottom:2px solid #111}
+.scroll{overflow-x:auto}
+code{font-size:13.5px;background:#f2f2f2;padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 28px}
+.led{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid #111;vertical-align:-1px;margin-right:6px}
+@media(max-width:700px){.cover{grid-template-columns:1fr}.n{font-size:42px}}
+@media print{nav{display:none}body{background:#fff}.sheet{box-shadow:none;margin:0 auto;break-after:page}.step,.card,.part{break-inside:avoid}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="#999" stroke-width="1.2"/></pattern>
+    <pattern id="seedfill" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#f1e2bb"/><circle cx="2" cy="2" r="1.3" fill="#b8955a"/><circle cx="6.5" cy="6" r="1.1" fill="#8f7444"/><circle cx="6" cy="1.5" r=".8" fill="#c9a86a"/></pattern>
+  </defs>
+  <symbol id="scr" viewBox="0 0 68 20"><rect x="1" y="1" width="7" height="18" rx="1.5" fill="#111"/><path d="M8 6h50l8 4-8 4H8z" fill="#fff" stroke="#111" stroke-width="1.6"/><path d="M15 6l-3 8M22 6l-3 8M29 6l-3 8M36 6l-3 8M43 6l-3 8M50 6l-3 8M57 6l-3 8" stroke="#111" stroke-width="1.2"/></symbol>
+</svg>
+
+<nav aria-label="Sections">
+  <a href="#start">Read first</a><a href="#tools">Tools</a><a href="#parts">Parts</a><a href="#cut">Cutting</a><a href="#drill">Drilling</a><a href="#build">Build the house</a><a href="#electronics">Electronics</a><a href="#hang">Hang and charge</a>
+</nav>
+
+<!-- COVER -->
+<section class="sheet" id="cover">
+  <div class="cover">
+    <div>
+      <h1>Perch</h1>
+      <p class="what">Solar bird-feeder camera<br>Assembly instructions</p>
+      <ul>
+        <li>A little cedar house with a solar panel on each roof slope, so it charges whichever way it turns.</li>
+        <li>The camera looks out through the seed window at the perch.</li>
+        <li>The battery, charger and Pi live in a dry bay behind the seed. A USB-C port charges the battery.</li>
+      </ul>
+      <span class="badge">1 person</span><span class="badge">About a weekend</span><span class="badge">≈ 25 lb with seed</span>
+    </div>
+    <div class="fig" data-scene="cover"></div>
+  </div>
+  <span class="pg">1</span>
+</section>
+
+<!-- READ FIRST -->
+<section class="sheet" id="start">
+  <h2>Read this first</h2>
+  <p class="sub">Test the electronics on the table before you build anything around them, and charge the battery: stages 1–3 of <code>ASSEMBLY.md</code> in the Perch project. A fault is much easier to find on a bench than inside the house.</p>
+  <div class="grid">
+    <div class="card"><div class="fig" data-icon="short"></div><b>Never short the battery</b><p>Nothing metal may touch both terminals. Each + lead gets its fuse holder before anything else is connected.</p></div>
+    <div class="card"><div class="fig" data-icon="usb"></div><b>USB-C charges the battery only</b><p>Use the port under the service box. Never plug anything into the Pi's own USB ports once the Witty Pi is fitted.</p></div>
+    <div class="card"><div class="fig" data-icon="order"></div><b>Connect in order</b><p>① battery, ② load, ③ panels. Disconnect in reverse: panels first.</p></div>
+    <div class="card"><div class="fig" data-icon="weight"></div><b>It's heavy</b><p>About 25 lb with seed. Most shepherd's crooks hold 10–15 lb. Hang it from a pole rated 35 lb or more.</p></div>
+    <div class="card"><div class="fig" data-icon="heat"></div><b>Keep the vents open</b><p>Heat is the main risk in a southern summer. Never block the screened vents in the bay.</p></div>
+    <div class="card"><div class="fig" data-icon="glue"></div><b>Glue every joint</b><p>Exterior glue (Titebond III) plus screws. Pre-drill ⅛ in pilot holes so the cedar doesn't split.</p></div>
+  </div>
+  <span class="pg">2</span>
+</section>
+
+<!-- TOOLS -->
+<section class="sheet" id="tools">
+  <h2>Tools</h2>
+  <p class="sub">The hardware store can make the straight cuts in the boards and plywood for you if you bring the cut list. You cut the 45° corners.</p>
+  <div class="tools">
+    <figure><div data-tool="saw"></div>Saw and miter box</figure>
+    <figure><div data-tool="hacksaw"></div>Hacksaw</figure>
+    <figure><div data-tool="drill"></div>Drill / driver</figure>
+    <figure><div data-tool="bits"></div>Bits: ⅛, 5/16, ⅜, ½ in</figure>
+    <figure><div data-tool="spade"></div>¾ and 1 in spade bits</figure>
+    <figure><div data-tool="holesaw"></div>1¾ and 2⅜ in hole saws</figure>
+    <figure><div data-tool="step"></div>Step drill bit</figure>
+    <figure><div data-tool="wrench"></div>7/16 in wrench</figure>
+    <figure><div data-tool="tape"></div>Tape measure</figure>
+    <figure><div data-tool="square"></div>Square and pencil</figure>
+    <figure><div data-tool="clamp"></div>2 clamps</figure>
+    <figure><div data-tool="knife"></div>Utility knife</figure>
+    <figure><div data-tool="rule"></div>Metal straightedge</figure>
+    <figure><div data-tool="sand"></div>120-grit sandpaper</figure>
+    <figure><div data-tool="caulk"></div>Caulk gun</figure>
+    <figure><div data-tool="brush"></div>Paintbrush</figure>
+    <figure><div data-tool="glue"></div>Hot glue gun</figure>
+    <figure><div data-tool="strip"></div>Wire stripper / crimper</figure>
+    <figure><div data-tool="meter"></div>Multimeter</figure>
+    <figure><div data-tool="solder"></div>Soldering iron</figure>
+    <figure><div data-tool="screwdriver"></div>Small screwdriver</figure>
+  </div>
+  <span class="pg">3</span>
+</section>
+
+<!-- PARTS -->
+<section class="sheet" id="parts">
+  <h2>Parts</h2>
+  <p class="sub">Wood and other cut parts are lettered; hardware is numbered. Lay everything out and count it before you start. Inches, with millimetres where it helps.</p>
+  <h3>Cut parts</h3>
+  <div class="grid">
+    <div class="part"><span class="lt">A</span><div><span class="q">×1</span><p>Floor · cedar 1×10 · 14 in</p></div><div class="fig" data-part="A"></div></div>
+    <div class="part"><span class="lt">B</span><div><span class="q">×2</span><p>Tray side · 1×2 · 5 in</p></div><div class="fig" data-part="B"></div></div>
+    <div class="part"><span class="lt">C</span><div><span class="q">×2</span><p>Wall · cedar 1×10 · 10 in</p></div><div class="fig" data-part="C"></div></div>
+    <div class="part"><span class="lt">D</span><div><span class="q">×1</span><p>Partition · cedar 1×10 · 13⅞ in, peaked</p></div><div class="fig" data-part="D"></div></div>
+    <div class="part"><span class="lt">E</span><div><span class="q">×1</span><p>Back door · cedar 1×8 · 10¾ in</p></div><div class="fig" data-part="E"></div></div>
+    <div class="part"><span class="lt">F</span><div><span class="q">×1</span><p>Front gable · cedar 1×8 · 10¾ in, peaked</p></div><div class="fig" data-part="F"></div></div>
+    <div class="part"><span class="lt">G</span><div><span class="q">×1</span><p>Back gable · cedar 1×8 · 10¾ in, peaked</p></div><div class="fig" data-part="G"></div></div>
+    <div class="part"><span class="lt">H</span><div><span class="q">×2</span><p>Roof · ¼ in plywood · 16 × 14¼ in</p></div><div class="fig" data-part="H"></div></div>
+    <div class="part"><span class="lt">J</span><div><span class="q">×1</span><p>Perch · ⅜ in dowel · 10¾ in</p></div><div class="fig" data-part="J"></div></div>
+    <div class="part"><span class="lt">K</span><div><span class="q">×1</span><p>Lip · ½ in square dowel · 9¼ in</p></div><div class="fig" data-part="K"></div></div>
+    <div class="part"><span class="lt">L</span><div><span class="q">×1</span><p>Fill cover · 1×10 offcut · 3½ × 3½ in</p></div><div class="fig" data-part="L"></div></div>
+    <div class="part"><span class="lt">M</span><div><span class="q">×1</span><p>Camera tube · 2 in PVC pipe · 3⅝ in</p></div><div class="fig" data-part="M"></div></div>
+    <div class="part"><span class="lt">N</span><div><span class="q">×1</span><p>Ridge cap · 1½ in aluminium angle · 16 in</p></div><div class="fig" data-part="N"></div></div>
+    <div class="part"><span class="lt">W</span><div><span class="q">×1</span><p>Window · clear acrylic · 10¾ × 5⅞ in, plus a 2 × 1 in camera strip</p></div><div class="fig" data-part="W"></div></div>
+  </div>
+
+  <h3>Hardware</h3>
+  <div class="grid">
+    <div class="part"><span class="lt">101</span><div><span class="q">×12</span><p>#8 × 1¼ in stainless wood screw</p></div><div class="fig" data-screw="1.25"></div></div>
+    <div class="part"><span class="lt">102</span><div><span class="q">×30</span><p>#8 × 2 in stainless wood screw</p></div><div class="fig" data-screw="2"></div></div>
+    <div class="part"><span class="lt">103</span><div><span class="q">×20</span><p>#6 × 1 in stainless screw</p></div><div class="fig" data-screw="1"></div></div>
+    <div class="part"><span class="lt">104</span><div><span class="q">×16</span><p>#6 × ⅝ in pan-head screw</p></div><div class="fig" data-screw="0.625"></div></div>
+    <div class="part"><span class="lt">105</span><div><span class="q">1 set</span><p>¼-20 threaded rod, 17 in; 3 nuts, 1 lock nut, 2 fender washers, 1 rubber washer, 1 eye nut</p></div><div class="fig" data-hw="rod"></div></div>
+    <div class="part"><span class="lt">106</span><div><span class="q">×1</span><p>Chain, about 12 in, with 2 quick links</p></div><div class="fig" data-hw="chain"></div></div>
+    <div class="part"><span class="lt">107</span><div><span class="q">×8</span><p>Solar Z-bracket, with ¼-20 × 1 in bolt, washers and lock nut</p></div><div class="fig" data-hw="z"></div></div>
+    <div class="part"><span class="lt">108</span><div><span class="q">×1</span><p>Plumber's strap, 12 in</p></div><div class="fig" data-hw="strap"></div></div>
+    <div class="part"><span class="lt">109</span><div><span class="q">×8</span><p>PG7 cable gland</p></div><div class="fig" data-hw="gland"></div></div>
+    <div class="part"><span class="lt">110</span><div><span class="q">×1</span><p>M12 breather vent</p></div><div class="fig" data-hw="vent"></div></div>
+    <div class="part"><span class="lt">111</span><div><span class="q">×1</span><p>Foam weatherstrip tape</p></div><div class="fig" data-hw="foam"></div></div>
+    <div class="part"><span class="lt">112</span><div><span class="q">×4</span><p>Insect screen, 1½ in squares</p></div><div class="fig" data-hw="screen"></div></div>
+    <div class="part"><span class="lt">113</span><div><span class="q">×4</span><p>#6 × ¾ in pan-head screw with washer</p></div><div class="fig" data-screw="0.75"></div></div>
+  </div>
+
+  <h3>Electronics</h3>
+  <div class="grid">
+    <div class="part"><span class="lt">P</span><div><span class="q">×2</span><p>Solar panel, 20 W 12 V, about 15 × 13½ in (up to 15½ × 14¼ in fits)</p></div><div class="fig" data-part="PV"></div></div>
+    <div class="part"><span class="lt">Q</span><div><span class="q">×1</span><p>Battery, 12 V 12 Ah LiFePO4, about 6 × 3.9 × 3.7 in</p></div><div class="fig" data-part="BAT"></div></div>
+    <div class="part"><span class="lt">R</span><div><span class="q">×1</span><p>Victron SmartSolar MPPT 75/10</p></div><div class="fig" data-part="VIC"></div></div>
+    <div class="part"><span class="lt">S</span><div><span class="q">×1</span><p>Pi box: IP65 box about 100 × 68 × 50 mm</p></div><div class="fig" data-part="S"></div></div>
+    <div class="part"><span class="lt">T</span><div><span class="q">×1</span><p>Service box: IP65 box with a clear lid, about 115 × 90 × 55 mm</p></div><div class="fig" data-part="T"></div></div>
+    <div class="part"><span class="lt">U</span><div><span class="q">1 set</span><p>Pi Zero 2 WH, Witty Pi 4, Camera Module 3 <b>Wide</b> with a 300 mm Zero camera cable, microSD, heatsink, BME280</p></div></div>
+    <div class="part"><span class="lt">V</span><div><span class="q">1 set</span><p>USB-C charger board for 4S LiFePO4 (14.6 V) with 4 level lights and a button; waterproof USB-C panel socket with cap; 3 waterproof 12 mm push buttons; green and amber 5 mm LEDs; two 330 Ω resistors</p></div></div>
+    <div class="part"><span class="lt">Y</span><div><span class="q">1 set</span><p>Fuse holders with 15 A and 5 A fuses, 14 AWG red and black wire, 18/2 cable (6 ft), 5-conductor cable (2 ft), lever connectors, crimp connectors</p></div></div>
+  </div>
+  <p class="note" style="margin-top:16px">Also: Titebond III, clear outdoor silicone, exterior primer and paint, silica gel, M2.5 nylon standoffs, four M2 nylon screws and nuts, jumper wires, a CR2032 cell.</p>
+  <span class="pg">4</span>
+</section>
+
+<!-- CUTTING -->
+<section class="sheet" id="cut">
+  <h2>Cut the parts</h2>
+  <p class="sub">Mark every cut with a square before cutting anything. Cut on the waste side of the line, then write the part letter on each piece.</p>
+  <div class="boards">
+    <div class="fig" data-board="b110"></div>
+    <div class="fig" data-board="b18"></div>
+    <div class="fig" data-board="b12"></div>
+    <div class="fig" data-board="dowel"></div>
+    <div class="fig" data-board="sq"></div>
+    <div class="fig" data-board="pvc"></div>
+    <div class="fig" data-board="alu"></div>
+    <div class="fig" data-board="rod"></div>
+  </div>
+  <p class="note">L: cut a 3½ in piece from the 1×10 offcut, then saw it across to make a 3½ in square. Cut the PVC, the aluminium and the rod with the hacksaw, and file off the burrs.</p>
+  <div class="two" style="margin-top:20px">
+    <div><h3 style="margin-top:0">Roof boards from one ¼ in plywood sheet</h3><div class="fig" data-flat="ply"></div></div>
+    <div><h3 style="margin-top:0">Cut the peaks</h3><div class="fig" data-flat="peaks"></div><p class="cap">Mark the side heights and the centre of the top edge, draw lines between them, and saw off both corners. Each line is at 45°.</p></div>
+  </div>
+
+  <h3 id="acrylic">Cut the acrylic window</h3>
+  <div class="fig" data-flat="acrylic"></div>
+  <ol class="cap">
+    <li>Leave the protective film on. Mark the window, 10¾ × 5⅞ in, and a 2 × 1 in camera strip on the 11 × 14 in sheet.</li>
+    <li>Clamp the straightedge on a line. Score it with the utility knife 8–10 times, firm and even.</li>
+    <li>Put the scored line on a table edge and snap the overhang down sharply. Repeat for each cut.</li>
+    <li>Sand the edges smooth. Peel the film off only when the window goes on (step 10).</li>
+  </ol>
+  <span class="pg">5</span>
+</section>
+
+<!-- DRILLING -->
+<section class="sheet" id="drill">
+  <h2>Drill the parts</h2>
+  <p class="sub">Drill every hole now, while the parts lie flat. Put scrap wood underneath so the back of each hole doesn't splinter. Drill acrylic slowly, film on, with the step bit.</p>
+  <div class="fig" data-flat="drill"></div>
+  <span class="pg">6</span>
+</section>
+
+<!-- BUILD -->
+<section class="sheet" id="build">
+  <h2>Build the house</h2>
+  <p class="sub">Glue every joint, then screw it while the glue is wet. Wipe off squeeze-out with a damp rag. "Left" and "right" are as seen from the front.</p>
+  <div class="steps">
+    <article class="step">
+      <div class="sh"><span class="n">1</span><div class="hw"><span><svg><use href="#scr"/></svg>102 ×6</span></div></div>
+      <div class="fig" data-scene="s1"></div>
+      <p class="cap">Stand the walls <b>C</b> on either side of the floor <b>A</b>, with the bottoms and back edges flush and the vent holes high at the back. The floor sticks out 4 in at the front: that's the tray. Drive three screws through each wall into the floor's edge.</p>
+    </article>
+    <article class="step">
+      <div class="sh"><span class="n">2</span><div class="hw"><span><svg><use href="#scr"/></svg>102 ×8</span></div></div>
+      <div class="fig" data-scene="s2"></div>
+      <p class="cap">Fit the partition <b>D</b> between the walls, 3 in back from their front edges, with the tube hole low. Screw through each wall into <b>D</b> (three per side), then two screws up through the floor.</p>
+    </article>
+    <article class="step">
+      <div class="sh"><span class="n">3</span><div class="hw"><span><svg><use href="#scr"/></svg>102 ×4</span><span><svg><use href="#scr"/></svg>101 ×2</span></div></div>
+      <div class="fig" data-scene="s3"></div>
+      <p class="cap">Push the perch <b>J</b> through both tray sides <b>B</b>. Fix the tray sides to the floor's edges, in line with the walls and touching their front edges (two screws each). Glue the lip <b>K</b> along the front of the tray and screw up into it through the floor.</p>
+    </article>
+    <article class="step">
+      <div class="sh"><span class="n">4</span><div class="hw"><span><svg><use href="#scr"/></svg>102 ×8</span></div></div>
+      <div class="fig" data-scene="s4"></div>
+      <p class="cap">Mark 7⅜ in up from the bottom of the floor on the walls' front and back edges. Fix the front gable <b>F</b> (fill hole) and back gable <b>G</b> (two cable holes) onto the edges, bottoms on the marks and sides flush with the walls: two screws into each wall.</p>
+    </article>
+    <article class="step">
+      <div class="sh"><span class="n">5</span><div class="hw"><span><svg><use href="#scr"/></svg>103 ×12</span></div></div>
+      <div class="fig" data-scene="s5"></div>
+      <p class="cap">Lay the roof boards <b>H</b> on the gables and the partition, with a ⅜ in gap at the ridge and 2¼ in overhanging at the front and back. Glue and screw each board into <b>F</b>, <b>D</b> and <b>G</b>, two screws into each.</p>
+    </article>
+    <article class="step">
+      <div class="sh"><span class="n">6</span><div class="hw"><span>105</span><span><svg><use href="#scr"/></svg>103 ×4</span></div></div>
+      <div class="fig" data-scene="s6"></div>
+      <p class="cap">Drop the threaded rod down through the ridge gap and the floor hole. Underneath: fender washer, nut, lock nut. On top: the ridge cap <b>N</b> over the rod on a bead of silicone each side, then the rubber washer, fender washer, nut and eye nut. Screw the cap's ends into <b>F</b> and <b>G</b>. The rod carries the whole feeder.</p>
+    </article>
+    <article class="step wide">
+      <div class="sh"><span class="n">7</span><div class="hw"><span><svg><use href="#scr"/></svg>101 ×1</span><span>silicone</span><span>paint</span></div></div>
+      <div class="fig" data-scene="s7"></div>
+      <p class="cap">Run silicone along the seams where the roof boards meet the wall tops, under the eaves. Screw the fill cover <b>L</b> over the fill hole on a single screw, loose enough to swing aside. Paint the outside: primer, then two coats of exterior paint, every edge included. Leave the inside of the hopper bare.</p>
+    </article>
+  </div>
+  <span class="pg">7</span>
+</section>
+
+<!-- ELECTRONICS -->
+<section class="sheet" id="electronics">
+  <h2>Fit the electronics</h2>
+  <p class="sub">Everything was tested on the bench first, and the battery charged (<code>ASSEMBLY.md</code>, stages 1–3). Leave both fuses out until step 15.</p>
+  <div class="steps">
+    <article class="step wide">
+      <div class="sh"><span class="n">8</span><div class="hw"><span>step bit</span><span>109 ×2</span><span>110</span></div></div>
+      <div class="fig" data-flat="boxS"></div>
+      <p class="cap">Prepare the Pi box <b>S</b>. Its base (the deep half) will be screwed to the back of the partition, with the lid facing the back of the house. Drill the bottom for the camera cable, the top for two glands and the left side for the vent. Fix the Pi and Witty Pi stack on nylon standoffs and the BME280 in a lower corner, away from the Pi.</p>
+    </article>
+    <article class="step wide">
+      <div class="sh"><span class="n">9</span><div class="hw"><span>M2 ×4</span><span>silicone</span><span>111</span></div></div>
+      <div class="fig" data-flat="section"></div>
+      <ol class="cap">
+        <li>Hold the camera on the acrylic strip, lens over the strip's centre, and mark its four mounting holes through the board. Drill them 2.2 mm and the lens hole 12 mm.</li>
+        <li>Screw the camera on with the M2 nylon screws, lens poking through the hole, cable connector at the bottom. Connect the 300 mm Zero camera cable.</li>
+        <li>Glue the strip into the front of the tube <b>M</b> with silicone, flush with its end and the lens centred. Never get silicone on the lens.</li>
+        <li>Feed the cable back through the tube. Push the tube into the partition's hole from the front until its end is ⅛ in behind the walls' front edges (lay a straightedge across them). Seal it to the partition from behind.</li>
+        <li>Stick foam weatherstrip around the tube's front rim. It keeps seed and light out of the camera's view.</li>
+      </ol>
+    </article>
+    <article class="step">
+      <div class="sh"><span class="n">10</span><div class="hw"><span>113 ×4</span></div></div>
+      <div class="fig" data-scene="s10"></div>
+      <p class="cap">Peel the film off the window <b>W</b>. Stand it on the tray sides against the walls' front edges, tucked under the front gable, and screw it on. Snug, not tight: acrylic cracks. The foam ring on the tube should press lightly on the inside.</p>
+    </article>
+    <article class="step">
+      <div class="sh"><span class="n">11</span><div class="hw"><span><svg><use href="#scr"/></svg>104 ×4</span></div></div>
+      <div class="fig" data-scene="s11"></div>
+      <p class="cap">Drawn from the open back, so the left wall is on your right. Screw the Pi box <b>S</b> to the back of the partition: bottom 4¾ in above the floor, ¼ in from the left wall, lid off. Feed the camera cable up into its bottom hole, connect it to the Pi, and seal the hole with a dab of silicone.</p>
+    </article>
+    <article class="step">
+      <div class="sh"><span class="n">12</span><div class="hw"><span><svg><use href="#scr"/></svg>104 ×6</span><span>108</span></div></div>
+      <div class="fig" data-scene="s12"></div>
+      <p class="cap">Screw the Victron <b>R</b> upright to the right-hand wall, terminals down, 1½ in above the floor and against the back. Never mount it above the battery. Stand the battery <b>Q</b> on a strip of foam tape behind the rod, ½ in from the left wall. Strap it down with the plumber's strap, screwed into the floor on both sides.</p>
+    </article>
+    <article class="step wide">
+      <div class="sh"><span class="n">13</span><div class="hw"><span>step bit</span><span>109 ×2</span><span><svg><use href="#scr"/></svg>104 ×4</span><span>soldering</span></div></div>
+      <div class="fig" data-flat="boxT"></div>
+      <div class="two">
+        <ul class="cap">
+          <li><b>Bottom:</b> the USB-C socket and the BATT, POWER and SETUP buttons, facing down so rain can't get in.</li>
+          <li><b>Base:</b> two glands, lined up with the two holes in <b>G</b>.</li>
+          <li><b>Charger board:</b> on foam tape, lights facing the lid. Plug the socket's lead into its USB-C port, and solder the BATT button's wires across the board's own button.</li>
+          <li><b>Lights:</b> solder a 330 Ω resistor to each light's + leg and hot-glue both lights facing the lid.</li>
+        </ul>
+        <div><div class="fig" data-scene="s13"></div><p class="cap">Feed the 5-conductor cable and the 18/2 charger cable through the glands and <b>G</b>'s holes into the bay. Screw the box base to <b>G</b>, centred, ¼ in above its bottom edge.</p></div>
+      </div>
+    </article>
+    <article class="step">
+      <div class="sh"><span class="n">14</span><div class="hw"><span>107 ×8</span><span>109 ×4</span></div></div>
+      <div class="fig" data-scene="s14"></div>
+      <p class="cap">Bolt four Z-brackets to each roof board where the panel's mounting holes will sit (hold the panel in place to mark them), silicone under each foot, nuts inside. Drill two ½ in holes in each board over the bay, under the panel's leads, and fit glands. Bolt each panel <b>P</b> on. Cut off the MC4 plugs and feed the leads in through the glands.</p>
+    </article>
+    <article class="step wide">
+      <div class="sh"><span class="n">15</span><div class="hw"><span>multimeter</span><span>15 A and 5 A fuses</span></div></div>
+      <div class="fig" data-flat="wiring"></div>
+      <div class="two">
+        <ol class="cap">
+          <li><b>Battery first.</b> Battery + → 15 A fuse holder (no fuse yet) → Victron BAT +. Battery − → Victron BAT −. Then battery + → 5 A fuse holder (no fuse yet) → 18/2 → the charger board's battery terminals, − to −.</li>
+          <li><b>Then the load.</b> Victron LOAD +/− → 18/2 cable → Pi box gland → lever connectors → Witty Pi's white input plug.</li>
+          <li><b>Control cable</b> from the service box to the Pi header, as in the table.</li>
+          <li><b>Panels last.</b> Join the two panels' + leads in one lever connector and their − leads in another, then run one pair to Victron PV +/−.</li>
+          <li>Insert the 15 A fuse and wait 10 s. Measure about 13 V at the Witty Pi plug, red to +, <i>before</i> plugging it in. Then insert the 5 A fuse.</li>
+        </ol>
+        <div class="scroll"><table>
+          <thead><tr><th>Pi pin</th><th>Signal</th><th>Goes to</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>3.3 V</td><td>BME280 VIN</td></tr>
+            <tr><td>3</td><td>GPIO 2, SDA</td><td>BME280 SDA</td></tr>
+            <tr><td>5</td><td>GPIO 3, SCL</td><td>BME280 SCL</td></tr>
+            <tr><td>9</td><td>Ground</td><td>BME280 GND</td></tr>
+            <tr><td>7</td><td>GPIO 4, Witty Pi switch</td><td>POWER button</td></tr>
+            <tr><td>13</td><td>GPIO 27</td><td>SETUP button</td></tr>
+            <tr><td>15</td><td>GPIO 22</td><td>ACT light (amber) via 330 Ω</td></tr>
+            <tr><td>17</td><td>3.3 V</td><td>PWR light (green) via 330 Ω</td></tr>
+            <tr><td>20</td><td>Ground</td><td>Service box common ground</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </article>
+    <article class="step">
+      <div class="sh"><span class="n">16</span><div class="hw"><span><svg><use href="#scr"/></svg>101 ×6</span><span>111</span><span>112 ×4</span></div></div>
+      <div class="fig" data-scene="s16"></div>
+      <p class="cap">After wiring (step 15): put silica gel in the Pi box and close it. Glue insect screen over the four wall vents from inside. Run weatherstrip around the back opening and along the bottom edge of <b>G</b>, then screw the back door <b>E</b> on. It's the way in for service, so never glue it.</p>
+    </article>
+  </div>
+  <span class="pg">8</span>
+</section>
+
+<!-- HANG -->
+<section class="sheet" id="hang">
+  <h2>Hang it, fill it and charge it</h2>
+  <div class="steps">
+    <article class="step">
+      <div class="sh"><span class="n">17</span><div class="hw"><span>106</span></div></div>
+      <div class="fig" data-scene="s17"></div>
+      <ul class="cap">
+        <li><b>Pole:</b> rated 35 lb or more, with an arm that reaches at least 16 in so the roof can turn without touching the pole. Set it firmly, about 10 ft from shrubs, where both roof slopes get sun.</li>
+        <li><b>Baffle:</b> on the pole below the arm.</li>
+        <li><b>Hang:</b> chain from the eye nut to the arm, window at about eye level. If you can, face the window north so the sun never shines into the camera.</li>
+        <li><b>Fill:</b> swing the fill cover aside and pour seed in through the hole.</li>
+      </ul>
+    </article>
+    <article class="step">
+      <div class="sh"><span class="n">18</span></div>
+      <div class="fig" data-flat="turnon"></div>
+      <ul class="cap">
+        <li><span class="led" style="background:#3cb44b"></span><b>PWR on:</b> the Pi has power.</li>
+        <li><span class="led" style="background:#f5a623"></span><b>ACT</b>, Perch's status light:
+          <div class="scroll"><table style="margin:6px 0 4px">
+            <tbody>
+              <tr><td>On, steady</td><td>Recording a clip</td></tr>
+              <tr><td>1 short blink every 2 s</td><td>Watching, Wi-Fi connected</td></tr>
+              <tr><td>2 short blinks every 2 s</td><td>Watching, no Wi-Fi</td></tr>
+              <tr><td>Fast blinking</td><td>Wi-Fi setup mode</td></tr>
+              <tr><td>Off, PWR on</td><td>The camera service isn't running</td></tr>
+            </tbody>
+          </table></div></li>
+        <li><b>POWER:</b> tap to start; tap again for a clean shutdown.</li>
+        <li><b>SETUP:</b> hold for 5 s to start Wi-Fi setup mode.</li>
+        <li><b>BATT:</b> press to show the battery level on the four charger lights for a few seconds.</li>
+        <li><b>USB-C:</b> unscrew the cap and plug in a USB-C charger that can supply 20 V (45 W or more, like most laptop chargers). The charger lights climb while it charges and stay on when it's full: about 5 hours from empty. The panels top it up from then on. Put the cap back.</li>
+        <li><b>Focus:</b> set the camera's focus and motion area as in <code>ASSEMBLY.md</code>, stage 5. The perch is about 4¾ in (12 cm) from the lens.</li>
+      </ul>
+    </article>
+  </div>
+  <span class="pg">9</span>
+</section>
+
+<script>
+{
+/* ---------- tiny orthographic renderer: parts are boxes or extruded polygons, in inches ---------- */
+const nrm=v=>{const l=Math.hypot(...v);return v.map(c=>c/l)};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const mkView=(dx,dy,dz)=>{const d=nrm([dx,dy,dz]),r=nrm([-d[1],d[0],0]),u=cross(d,r);return{v:d,p:q=>[dot(r,q),-dot(u,q)]}};
+const FR=mkView(.5,-1,.72),FL=mkView(-.55,-1,.72),BR=mkView(.55,1,.72),BL=mkView(-.55,1,.72),ISO=mkView(1,-1,1);
+const FILLS={wood:['#fff','#e6e6e6','#f4f4f4'],neu:['#fff2a8','#efc11a','#ffdf5e'],grey:['#f3f3f3','#c8c8c8','#dddddd'],blue:['#bccdf0','#5b80cc','#88a4dc'],vic:['#8bb0ea','#2a5db5','#4f80d0'],panel:['#3a4864','#1e2637','#2a3550'],dark:['#8a8a8a','#4a4a4a','#666'],
+  sage:['#dfeadf','#adc4b0','#c7d9c9'],pvc:['#fafafa','#d4d4d4','#e9e9e9'],seed:['url(#seedfill)','url(#seedfill)','url(#seedfill)'],
+  glassneu:['rgba(255,214,60,.38)','rgba(239,193,26,.4)','rgba(255,223,94,.38)','#8a6d00'],glass:['rgba(200,228,246,.35)','rgba(170,210,236,.35)','rgba(185,220,242,.32)','#6d8fa3']};
+const f1=n=>n.toFixed(1);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AX=[[1,2],[0,2],[0,1]];
+const holes=(ax,vals,pts,r)=>vals.flatMap(v=>pts.map(([m,n])=>{const c=[0,0,0];c[ax]=v;c[AX[ax][0]]=m;c[AX[ax][1]]=n;return{c,ax,r}}));
+const circle=h=>{const o=[];for(let i=0;i<36;i++){const t=i/36*2*Math.PI,q=h.c.slice();q[AX[h.ax][0]]+=Math.cos(t)*h.r;q[AX[h.ax][1]]+=Math.sin(t)*h.r;o.push(q)}return o};
+
+/* a part is {a,b} (a box) or {poly,ax,t:[from,to]} (a polygon in the plane of the other two axes, extruded along ax) */
+function build(p){
+  const o=p.off||[0,0,0],sh=q=>q.map((c,i)=>c+o[i]);let faces=[];
+  if(p.poly){const[i,j]=AX[p.ax];let poly=p.poly,ar=0;
+    for(let k=0;k<poly.length;k++){const[u1,w1]=poly[k],[u2,w2]=poly[(k+1)%poly.length];ar+=u1*w2-u2*w1}
+    if(ar<0)poly=poly.slice().reverse();
+    const P3=(u,w,t)=>{const c=[0,0,0];c[i]=u;c[j]=w;c[p.ax]=t;return sh(c)};
+    const n0=[0,0,0],n1=[0,0,0];n0[p.ax]=-1;n1[p.ax]=1;
+    faces.push({n:n0,q:poly.map(([u,w])=>P3(u,w,p.t[0]))},{n:n1,q:poly.map(([u,w])=>P3(u,w,p.t[1]))});
+    for(let k=0;k<poly.length;k++){const[u1,w1]=poly[k],[u2,w2]=poly[(k+1)%poly.length],L=Math.hypot(u2-u1,w2-w1),n=[0,0,0];n[i]=(w2-w1)/L;n[j]=-(u2-u1)/L;
+      faces.push({n,side:1,q:[P3(u1,w1,p.t[0]),P3(u2,w2,p.t[0]),P3(u2,w2,p.t[1]),P3(u1,w1,p.t[1])]})}
+  }else{const a=sh(p.a),b=sh(p.b),P=(x,y,z)=>[x?b[0]:a[0],y?b[1]:a[1],z?b[2]:a[2]];
+    faces=[{n:[0,0,1],q:[P(0,0,1),P(1,0,1),P(1,1,1),P(0,1,1)]},{n:[0,0,-1],q:[P(0,0,0),P(0,1,0),P(1,1,0),P(1,0,0)]},
+      {n:[1,0,0],q:[P(1,0,0),P(1,1,0),P(1,1,1),P(1,0,1)]},{n:[-1,0,0],q:[P(0,0,0),P(0,0,1),P(0,1,1),P(0,1,0)]},
+      {n:[0,1,0],q:[P(0,1,0),P(0,1,1),P(1,1,1),P(1,1,0)]},{n:[0,-1,0],q:[P(0,0,0),P(1,0,0),P(1,0,1),P(0,0,1)]}]}
+  const pts=faces.flatMap(f=>f.q),a=[0,1,2].map(i=>Math.min(...pts.map(q=>q[i]))),b=[0,1,2].map(i=>Math.max(...pts.map(q=>q[i])));
+  return{...p,faces,pts,a,b,holes:(p.holes||[]).map(h=>({...h,c:sh(h.c)})),grid:p.grid&&{...p.grid,A:sh(p.grid.A),B:sh(p.grid.B),C:sh(p.grid.C),D:sh(p.grid.D)}}}
+
+/* every separating plane must agree; if they disagree the parts can't overlap on screen, so no order is needed */
+function behind(A,B,v){let r=null;for(let i=0;i<3;i++){let s=null;if(A.b[i]<=B.a[i]+1e-6)s=v[i]>0;else if(A.a[i]>=B.b[i]-1e-6)s=v[i]<0;if(s===null||Math.abs(v[i])<1e-9)continue;if(r===null)r=s;else if(r!==s)return'skip'}return r}
+function sortParts(ps,V){
+  const v=V.v,n=ps.length;
+  const bb=ps.map(p=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const c of p.pts){const[x,y]=V.p(c);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return[x0,y0,x1,y1]});
+  const dep=ps.map(p=>p.a.reduce((s,c,i)=>s+(c+p.b[i])/2*v[i],0));
+  const adj=ps.map(()=>[]),ind=new Array(n).fill(0);
+  const edge=(i,j)=>{adj[i].push(j);ind[j]++};
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+    const li=ps[i].layer||0,lj=ps[j].layer||0;
+    if(li!==lj){li<lj?edge(i,j):edge(j,i);continue}
+    const A=bb[i],B=bb[j];if(A[2]<=B[0]||B[2]<=A[0]||A[3]<=B[1]||B[3]<=A[1])continue;
+    let r=behind(ps[i],ps[j],v);if(r==='skip')continue;if(r===null)r=dep[i]<dep[j];r?edge(i,j):edge(j,i)}
+  const done=new Array(n).fill(false),out=[];
+  for(let s=0;s<n;s++){let pick=-1;
+    for(let i=0;i<n;i++)if(!done[i]&&ind[i]===0&&(pick<0||dep[i]<dep[pick]))pick=i;
+    if(pick<0)for(let i=0;i<n;i++)if(!done[i]&&(pick<0||dep[i]<dep[pick]))pick=i;
+    done[pick]=true;out.push(ps[pick]);for(const j of adj[pick])ind[j]--}
+  return out}
+const shade=n=>{const x=Math.abs(n[0]),y=Math.abs(n[1]),z=Math.abs(n[2]);return z>=x-1e-6&&z>=y-1e-6?0:x>=y?1:2};
+
+function render(id,sc){
+  const V=sc.view||FR,k=sc.k||13,pts=[],d=V.v;
+  const P=q=>{const s=V.p(q),r=[s[0]*k,s[1]*k];pts.push(r);return r};
+  const pl=a=>a.map(q=>{const r=P(q);return f1(r[0])+','+f1(r[1])}).join(' ');
+  const pt=r=>f1(r[0])+' '+f1(r[1]);
+  const lerp=(a,b,t)=>a.map((c,i)=>c+(b[i]-c)*t);
+  let g='';
+  const all=sc.parts.map(build),solid=all.filter(p=>p.f!=='ghost'),gh=all.filter(p=>p.f==='ghost');
+  for(const p of sortParts(solid,V)){
+    const fl=FILLS[p.f||'wood'],sk=fl[3]||'#111';
+    const vis=p.faces.filter(f=>dot(f.n,d)>1e-6);
+    for(const f of vis){const c=fl[shade(f.n)],sm=p.smooth&&f.side;g+=`<polygon points="${pl(f.q)}" fill="${c}" stroke="${sm?c:sk}" stroke-width="${sm?.6:1.3}" stroke-linejoin="round"/>`}
+    if(p.smooth){/* outline the silhouette of a round part: side edges between a visible and a hidden face */
+      const sides=p.faces.filter(f=>f.side),n=sides.length;
+      for(let i=0;i<n;i++){const a=sides[i],b=sides[(i+1)%n];if((dot(a.n,d)>1e-6)!==(dot(b.n,d)>1e-6))g+=`<polyline points="${pl([a.q[1],a.q[2]])}" stroke="${sk}" stroke-width="1.3" fill="none"/>`}}
+    if(p.grid&&dot(p.grid.n,d)>0){const G=p.grid;
+      for(let i=1;i<G.nu;i++)g+=`<polyline points="${pl([lerp(G.A,G.B,i/G.nu),lerp(G.D,G.C,i/G.nu)])}" stroke="#6a7a99" stroke-width=".8" fill="none"/>`;
+      for(let i=1;i<G.nv;i++)g+=`<polyline points="${pl([lerp(G.A,G.D,i/G.nv),lerp(G.B,G.C,i/G.nv)])}" stroke="#6a7a99" stroke-width=".8" fill="none"/>`}
+    for(const h of p.holes)for(const f of p.faces)if(dot(f.n,d)>1e-6&&Math.abs(f.n[h.ax])>.999&&Math.abs(f.q[0][h.ax]-h.c[h.ax])<.02){g+=`<polygon points="${pl(circle(h))}" fill="${h.fill||'#2a2a2a'}"/>`;break}
+  }
+  for(const p of gh)for(const f of p.faces)if(dot(f.n,d)>1e-6)g+=`<polygon points="${pl(f.q)}" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>`;
+  for(const n of sc.notes||[]){
+    if(n.t==='screw'){const gap=n.gap??1.8,tip=n.at.map((c,i)=>c-n.dir[i]*gap),a=P(n.at),t=P(tip);let dx=a[0]-t[0],dy=a[1]-t[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const h=[t[0]-dx*20,t[1]-dy*20];pts.push(h);
+      g+=`<path d="M${pt(t)}L${pt(a)}" stroke="#111" stroke-width="1" stroke-dasharray="3 3" fill="none"/><path d="M${pt(h)}L${pt(t)}" stroke="#111" stroke-width="3.4" stroke-linecap="round"/><path d="M${f1(h[0]-dy*6)} ${f1(h[1]+dx*6)}L${f1(h[0]+dy*6)} ${f1(h[1]-dx*6)}" stroke="#111" stroke-width="3.2" stroke-linecap="round"/>`}
+    else if(n.t==='call'){const a=P(n.at),c=[a[0]+n.dx,a[1]+n.dy],r=n.s.length>1?17:13;pts.push([c[0]-r-2,c[1]-r-2],[c[0]+r+2,c[1]+r+2]);
+      g+=`<path d="M${pt(a)}L${pt(c)}" stroke="#111" stroke-width="1"/><circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${r}" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="${f1(c[0])}" y="${f1(c[1]+5)}" text-anchor="middle" font-size="${n.s.length>2?12:14}" font-weight="800">${esc(n.s)}</text>`}
+    else if(n.t==='text'){const a=P(n.at),x=a[0]+(n.dx||0),y=a[1]+(n.dy||0),anc=n.anchor||'middle',w=n.s.length*6.6;
+      const x0=anc==='start'?x:anc==='end'?x-w:x-w/2;pts.push([x0,y-13],[x0+w,y+5]);
+      if(n.lead)g+=`<path d="M${pt(a)}L${f1(x)} ${f1(y-4)}" stroke="#111" stroke-width="1"/>`;
+      g+=`<text x="${f1(x)}" y="${f1(y)}" text-anchor="${anc}" font-size="12.5" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${esc(n.s)}</text>`}
+    else if(n.t==='arrow'){const a=P(n.from),b=P(n.to);g+=`<path d="M${pt(a)}L${pt(b)}" stroke="#111" stroke-width="1.4" stroke-dasharray="5 4" fill="none" marker-end="url(#ah-${id})"/>`}
+    else if(n.t==='line'){g+=`<polyline points="${pl(n.pts)}" fill="none" stroke="${n.col||'#111'}" stroke-width="${n.w||1.5}" ${n.dash?`stroke-dasharray="${n.dash}"`:''} stroke-linecap="round" stroke-linejoin="round"/>`}
+    else if(n.t==='ring'){g+=`<polygon points="${pl(circle(n))}" fill="${n.fill||'none'}" stroke="${n.col||'#efc11a'}" stroke-width="${n.w||4}"/>`}
+    else if(n.t==='dim'){const a=P(n.a),b=P(n.b),A=[a[0]+n.dx,a[1]+n.dy],B=[b[0]+n.dx,b[1]+n.dy];pts.push(A,B);const m=[(A[0]+B[0])/2,(A[1]+B[1])/2];
+      g+=`<path d="M${pt(a)}L${pt(A)}M${pt(b)}L${pt(B)}" stroke="#777" stroke-width=".8"/><path d="M${pt(A)}L${pt(B)}" stroke="#111" stroke-width="1" marker-start="url(#ah-${id})" marker-end="url(#ah-${id})"/><text x="${f1(m[0]+(n.tx||0))}" y="${f1(m[1]+(n.ty||-5))}" text-anchor="middle" font-size="12.5" font-weight="600" paint-order="stroke" stroke="#fff" stroke-width="4">${esc(n.s)}</text>`;const tw=n.s.length*3.6+4,tx=m[0]+(n.tx||0),ty=m[1]+(n.ty||-5);pts.push([tx-tw,ty-13],[tx+tw,ty+4])}
+  }
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+  x0-=14;y0-=14;x1+=14;y1+=14;const w=x1-x0,h=y1-y0;
+  return `<svg viewBox="${f1(x0)} ${f1(y0)} ${f1(w)} ${f1(h)}" width="${Math.round(w)}" height="${Math.round(h)}" role="img" aria-label="${esc(sc.alt||'')}"><defs><marker id="ah-${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs>${g}</svg>`}
+
+/* ---------- the feeder, in inches: x = width (left to right seen from the front), y = depth (tray front 0, to the back), z = up ---------- */
+const T=.75,CX=5.375,S2=Math.SQRT1_2;
+const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k];
+const mirX=pts=>pts.map(([x,z])=>[10.75-x,z]);
+const xz=(p,y)=>[p[0],y,p[1]];
+const circ=(cx,cz,r,n=24)=>Array.from({length:n},(_,i)=>{const t=i/n*2*Math.PI;return[cx+r*Math.cos(t),cz+r*Math.sin(t)]});
+/* roof: underside on the 45° line from the wall's outer top corner (0, 9.25) to the apex (5.375, 14.625) */
+const P0=[5.245,14.495],DL=[-S2,-S2],NL=[-S2,S2];
+const QL=(sd,off)=>add(add(add(P0,NL,.25),DL,sd),NL,off); /* sd: inches down the slope from the top edge; off: inches out from the roof surface */
+const ROOF=[P0,add(P0,DL,14.25),add(add(P0,DL,14.25),NL,.25),add(P0,NL,.25)];
+const PANEL=[QL(.6,1.25),QL(14,1.25),QL(14,2.25),QL(.6,2.25)];
+const APEX=[CX,14.979],LEG=[APEX,add(APEX,DL,1.5),add(add(APEX,DL,1.5),NL,.08),add(APEX,NL,.08)];
+const PENT_D=[[T,T],[10,T],[10,10],[CX,14.625],[T,10]];
+const PENT_F=[[0,7.375],[10.75,7.375],[10.75,9.25],[CX,14.625],[0,9.25]];
+const pgrid=(side)=>{const m=side<0?(p=>p):(p=>[10.75-p[0],p[1]]),A=m(QL(.6,2.25)),C=m(QL(14,2.25));return{A:xz(A,1.5),B:xz(A,16.5),C:xz(C,16.5),D:xz(C,1.5),nu:9,nv:4,n:[side*S2,0,S2]}};
+const zb=(sd,yc,side)=>{const q=[QL(sd-.4,0),QL(sd+.4,0),QL(sd+.4,1.25),QL(sd-.4,1.25)];return{poly:side<0?q:mirX(q),ax:1,t:[yc-.5,yc+.5],f:'dark'}};
+
+const M={
+  A:{a:[T,0,0],b:[10,14,T],holes:[...holes(2,[0,T],[[2.5,2],[CX,2],[8.25,2]],.125),...holes(2,[0,T],[[CX,9.5]],.16)]},
+  C1:{a:[0,4,0],b:[T,14,9.25],holes:holes(0,[0,T],[[8.6,2.5],[13,8.3]],.375)},
+  C2:{a:[10,4,0],b:[10.75,14,9.25],holes:holes(0,[10,10.75],[[8.6,2.5],[13,8.3]],.375)},
+  D:{poly:PENT_D,ax:1,t:[7,7.75],holes:holes(1,[7,7.75],[[CX,3.25]],1.19)},
+  B1:{a:[0,-1,0],b:[T,4,1.5],holes:holes(0,[0,T],[[-.5,.9]],.19)},
+  B2:{a:[10,-1,0],b:[10.75,4,1.5],holes:holes(0,[10,10.75],[[-.5,.9]],.19)},
+  J:{a:[-.15,-.69,.71],b:[10.9,-.31,1.09]},
+  K:{a:[T,0,T],b:[10,.5,1.25]},
+  F:{poly:PENT_F,ax:1,t:[3.25,4],holes:holes(1,[3.25,4],[[CX,10.25]],.875)},
+  G:{poly:PENT_F,ax:1,t:[14,14.75],holes:holes(1,[14,14.75],[[4.6,9],[6.15,9]],.5)},
+  E:{a:[0,14,0],b:[10.75,14.75,7.25]},
+  L:{a:[3.625,2.5,9],b:[7.125,3.25,12.5]},
+  H1:{poly:ROOF,ax:1,t:[1,17]},H2:{poly:mirX(ROOF),ax:1,t:[1,17]},
+  N1:{poly:LEG,ax:1,t:[1,17],f:'grey',layer:1},N2:{poly:mirX(LEG),ax:1,t:[1,17],f:'grey',layer:1},
+  ROD:{a:[5.25,9.375,-.6],b:[5.5,9.625,16.2],f:'dark'},
+  NUT:{a:[5.05,9.175,15.06],b:[5.7,9.825,15.3],f:'dark',layer:1},
+  EYEB:{a:[5.17,9.3,15.3],b:[5.58,9.7,15.9],f:'dark',layer:1},
+  UNUT:{a:[4.95,9.075,-.5],b:[5.8,9.925,0],f:'dark'},
+  W:{a:[0,3.88,1.5],b:[10.75,4,7.375],f:'glass',holes:holes(1,[3.88],[[.375,2],[10.375,2],[.375,6.9],[10.375,6.9]],.09)},
+  TUBE:{poly:circ(CX,3.25,1.19),ax:1,t:[4.125,7.75],f:'pvc',smooth:1,holes:holes(1,[4.125],[[CX,3.25]],1.03)},
+  SL:{a:[T,4,T],b:[4.19,7,6.6],f:'seed'},SR:{a:[6.56,4,T],b:[10,7,6.6],f:'seed'},SB:{a:[4.19,4,T],b:[6.56,7,2.06],f:'seed'},ST:{a:[4.19,4,4.44],b:[6.56,7,6.6],f:'seed'},
+  PV1:{poly:PANEL,ax:1,t:[1.5,16.5],f:'panel',grid:pgrid(-1),layer:2},PV2:{poly:mirX(PANEL),ax:1,t:[1.5,16.5],f:'panel',grid:pgrid(1),layer:2},
+  Z1:zb(1.6,2.4,-1),Z2:zb(13,2.4,-1),Z3:zb(1.6,15.6,-1),Z4:zb(13,15.6,-1),Z5:zb(1.6,2.4,1),Z6:zb(13,2.4,1),Z7:zb(1.6,15.6,1),Z8:zb(13,15.6,1),
+  S:{a:[.95,7.75,5.5],b:[4.89,9.72,8.18],f:'grey'},
+  BAT:{a:[1.25,9.9,T],b:[7.25,13.8,4.45],f:'blue'},
+  STT:{a:[.85,11.6,4.45],b:[7.65,12.1,4.6],f:'dark'},STL:{a:[.85,11.6,T],b:[1.05,12.1,4.45],f:'dark'},STR:{a:[7.45,11.6,T],b:[7.65,12.1,4.45],f:'dark'},
+  VIC:{a:[8.43,9.4,2.25],b:[10,13.85,6.19],f:'vic'},
+  TB:{a:[3.1,14.75,7.6],b:[7.64,16.3,11.15],f:'grey'},TL:{a:[3.1,16.3,7.6],b:[7.64,16.92,11.15],f:'glass'}
+};
+const pt=(n,o={})=>({...M[n],...o});
+const mv=(n,d,o={})=>({...M[n],off:d,...o});
+const L=(names,o={})=>names.map(n=>pt(n,o));
+const BODY=['A','C1','C2','D','B1','B2','J','K','F','G'],ROOFS=['H1','H2'],CAP=['N1','N2','ROD','NUT','EYEB'],PANELS=['PV1','PV2'],ZB=['Z1','Z2','Z3','Z4','Z5','Z6','Z7','Z8'],SEED=['SL','SR','SB','ST'];
+const scr=(at,dir,gap)=>({t:'screw',at,dir,gap});
+const eye=(z=16.35)=>({t:'ring',c:[CX,9.5,z],ax:1,r:.45,col:'#333',w:2.6});
+const lens=[{t:'ring',c:[CX,4.1,3.25],ax:1,r:1.19,fill:'#222',col:'#111',w:1},{t:'ring',c:[CX,4.05,3.25],ax:1,r:.42,fill:'#4a4a4a',col:'#111',w:1.2},{t:'ring',c:[CX-.12,4.0,3.37],ax:1,r:.1,fill:'#fff',col:'#fff',w:.5}];
+const leds=[[3.9,'#3cb44b'],[4.5,'#f5a623'],[5.5,'#5aa0ff'],[5.95,'#5aa0ff'],[6.4,'#5aa0ff'],[6.85,'#5aa0ff']].map(([x,c])=>({t:'ring',c:[x,16.92,10.1],ax:1,r:.14,fill:c,col:'#111',w:1}));
+const painted=names=>names.map(n=>pt(n,{f:'sage'}));
+const HOUSE=()=>[...painted([...BODY,'E','L',...ROOFS]),...L([...CAP,'W','TUBE',...SEED,...ZB,...PANELS,'TB','TL'])];
+
+/* hanging pole, for the last step */
+const POLE_X=27;
+const poleNotes=[
+  {t:'line',pts:[[POLE_X,9.5,-34],[POLE_X,9.5,27]],w:4,col:'#333'},
+  {t:'line',pts:[[POLE_X,9.5,27],[CX,9.5,27],[CX,9.5,25.6]],w:3,col:'#333'},
+  {t:'line',pts:[[POLE_X-8,9.5,27],[POLE_X,9.5,19]],w:2,col:'#333'},
+  {t:'line',pts:[[CX,9.5,25.4],[CX,9.5,16.8]],w:2,col:'#444',dash:'2 2.5'},
+  {t:'line',pts:Array.from({length:25},(_,i)=>{const t=i/24*2*Math.PI;return[POLE_X+7*Math.cos(t),9.5+7*Math.sin(t),-12]}),w:1.5},
+  {t:'line',pts:[[POLE_X,2.5,-12],[POLE_X,9.5,-3],[POLE_X,16.5,-12]],w:1.5},
+  {t:'line',pts:[[12,-4,-34],[42,-4,-34],[42,23,-34],[12,23,-34],[12,-4,-34]],w:1.2,col:'#666'},
+  eye(),
+  {t:'text',at:[POLE_X,9.5,-25],dx:10,s:'pole rated 35 lb+',anchor:'start'},
+  {t:'text',at:[POLE_X,16.5,-12],dx:10,dy:4,s:'baffle',anchor:'start'},
+  {t:'dim',a:[CX,9.5,29],b:[POLE_X,9.5,29],dx:0,dy:-8,s:'16 in or more'},
+  {t:'text',at:[CX,9.5,21],dx:-10,s:'chain',anchor:'end'}];
+
+const SC={
+  cover:{k:9,alt:'The finished feeder: a little house with a solar panel on each roof slope and the camera behind the seed window',parts:HOUSE(),
+    notes:[...lens,eye(),{t:'line',pts:[[CX,9.5,16.8],[CX,9.5,19.5]],w:2,col:'#444',dash:'2 2.5'}]},
+  s1:{k:12,alt:'The two walls standing on either side of the floor',parts:[pt('A'),...L(['C1','C2'],{f:'neu'})],
+    notes:[...[5,9,13].map(y=>scr([10.75,y,.375],[-1,0,0],1.6)),
+      {t:'call',at:[5,1,T],dx:-40,dy:20,s:'A'},{t:'call',at:[10.75,11,7],dx:40,dy:-10,s:'C'},{t:'call',at:[0,10,9.25],dx:-30,dy:-30,s:'C'},
+      {t:'dim',a:[10,0,0],b:[10,4,0],dx:22,dy:14,s:'4 in',tx:18,ty:8},{t:'text',at:[CX,0,0],dy:34,s:'front (tray)'}]},
+  s2:{k:12,alt:'The partition fitted between the walls, three inches back from their front edges',parts:[...L(['A','C1','C2']),pt('D',{f:'neu'})],
+    notes:[...[2,5,8].map(z=>scr([10.75,7.375,z],[-1,0,0],1.6)),
+      {t:'call',at:[CX,7,12],dx:-50,dy:-20,s:'D'},{t:'dim',a:[10.75,4,9.25],b:[10.75,7,9.25],dx:24,dy:-10,s:'3 in',tx:16,ty:-2},
+      {t:'text',at:[CX,7,3.25],dx:90,dy:84,s:'tube hole low',lead:1,anchor:'start'},{t:'text',at:[0,4,0],dx:-14,dy:20,s:'+ 2 screws up through the floor',anchor:'end'}]},
+  s3:{k:12,alt:'Tray sides, perch and lip fixed to the front of the floor',parts:[...L(['A','C1','C2','D']),...L(['B1','B2','J','K'],{f:'neu'})],
+    notes:[scr([10.75,.3,.375],[-1,0,0],1.6),scr([10.75,2.7,.375],[-1,0,0],1.6),
+      {t:'call',at:[10.75,1.5,1.2],dx:44,dy:10,s:'B'},{t:'call',at:[-.15,-.5,.9],dx:-36,dy:18,s:'J'},{t:'call',at:[3,.25,1.25],dx:-10,dy:54,s:'K'}]},
+  s4:{k:11,alt:'Front and back gables fixed to the walls\u2019 edges',parts:[...L(['A','C1','C2','D','B1','B2','J','K']),...L(['F','G'],{f:'neu'})],
+    notes:[scr([10.375,3.25,7.8],[0,1,0],1.6),scr([10.375,3.25,8.85],[0,1,0],1.6),scr([.375,3.25,7.8],[0,1,0],1.6),scr([.375,3.25,8.85],[0,1,0],1.6),
+      {t:'call',at:[CX,3.25,13],dx:-52,dy:-14,s:'F'},{t:'call',at:[8,14.75,11.5],dx:44,dy:-16,s:'G'},
+      {t:'dim',a:[10.75,3.25,0],b:[10.75,3.25,7.375],dx:22,dy:0,s:'7⅜ in',tx:24,ty:4}]},
+  s5:{k:10,alt:'Roof boards laid on the gables and partition with a gap at the ridge',parts:[...L(['A','C1','C2','D','B1','B2','J','K','F','G']),...L(ROOFS,{f:'neu'})],
+    notes:[...[3.6,7.4,14.4].flatMap(y=>[2.6,5.2].map(sd=>{const q=mirX([QL(sd,0)])[0];return scr([q[0],y,q[1]],[-S2,0,-S2],1.4)})),
+      {t:'call',at:[13,9,8],dx:40,dy:10,s:'H'},{t:'text',at:[CX,1,14.8],dx:-10,dy:-30,s:'⅜ in gap at the ridge',lead:1,anchor:'end'},
+      {t:'dim',a:[15.58,1,4.42],b:[15.58,3.25,4.42],dx:14,dy:22,s:'2¼ in',tx:-30,ty:16}]},
+  s6:{k:10,alt:'Threaded rod dropped through the ridge and the floor, with the ridge cap and eye nut on top',parts:[...L([...BODY,...ROOFS]),...L(['ROD','NUT','EYEB','UNUT']),...L(['N1','N2'],{f:'neu'})],
+    notes:[eye(),{t:'arrow',from:[CX,9.5,24],to:[CX,9.5,17.4]},
+      {t:'call',at:[8,16,14],dx:44,dy:-22,s:'N'},{t:'call',at:[CX,9.5,16.35],dx:-56,dy:-6,s:'105'},
+      {t:'text',at:[CX,4,-.5],dy:40,s:'underneath: fender washer, nut, lock nut'}]},
+  s7:{k:9,alt:'The painted house with the fill cover on the front gable and silicone along the roof seams',parts:[...painted([...BODY,...ROOFS]),pt('L',{f:'neu'}),...L(CAP)],
+    notes:[eye(),
+      {t:'call',at:[7.125,2.5,11],dx:50,dy:-30,s:'L'},{t:'text',at:[CX,2.5,11.8],dx:-60,dy:-26,s:'one screw: swings aside',lead:1,anchor:'end'}]},
+  s10:{k:11,alt:'The acrylic window screwed onto the walls\u2019 front edges, with the camera tube behind it',parts:[...painted([...BODY,...ROOFS]),...L(CAP),pt('TUBE'),pt('W',{off:[0,-3.5,0],f:'glassneu'})],
+    notes:[...lens,{t:'arrow',from:[CX,-3.6,7.6],to:[CX,-.3,7.6]},...[[.375,2],[10.375,2],[.375,6.9],[10.375,6.9]].map(([x,z])=>scr([x,.38,z],[0,1,0],1.4)),
+      {t:'call',at:[10.75,.4,4.5],dx:44,dy:6,s:'W'},{t:'text',at:[10.4,2.5,1.5],dx:56,dy:44,s:'rests on the tray sides',lead:1,anchor:'start'}]},
+  s11:{view:BR,k:15,alt:'The Pi box screwed to the back of the partition, seen through the open back',
+    parts:[...L(['A','C1','D','TUBE']),pt('S',{f:'neu',off:[0,2.2,0]}),...L(['C2','F','G','H1','H2'],{f:'ghost'})],
+    notes:[{t:'arrow',from:[2.9,12.3,6.85],to:[2.9,10.2,6.85]},...[[1.3,5.85],[4.55,5.85],[1.3,7.85],[4.55,7.85]].map(([x,z])=>scr([x,11.92,z],[0,-1,0],1.4)),
+      {t:'call',at:[.95,11,8],dx:-10,dy:-40,s:'S'},{t:'dim',a:[4.89,7.75,T],b:[4.89,7.75,5.5],dx:-14,dy:0,s:'4¾ in',tx:-26,ty:4},
+      {t:'text',at:[4.4,8.7,5.5],dx:96,dy:76,s:'camera cable in here',lead:1,anchor:'start'}]},
+  s12:{view:mkView(-.42,1,1.15),k:15,alt:'The charge controller on the right-hand wall and the battery sliding in to be strapped to the floor, seen through the open back',
+    parts:[...L(['A','C2','D','S','ROD']),mv('BAT',[0,4.5,0],{f:'blue'}),mv('STT',[0,4.5,0]),mv('STL',[0,4.5,0]),mv('STR',[0,4.5,0]),pt('VIC',{f:'neu'}),...L(['C1','F','G'],{f:'ghost'})],
+    notes:[scr([8.43,12.6,5.6],[1,0,0],1.6),scr([8.43,12.6,2.8],[1,0,0],1.6),{t:'arrow',from:[4.25,19.2,2.6],to:[4.25,14.6,2.6]},
+      {t:'call',at:[1.25,16.5,4.45],dx:40,dy:-36,s:'Q'},{t:'call',at:[9.2,10,6.19],dx:-30,dy:-44,s:'R'},
+      {t:'dim',a:[8.43,13.85,T],b:[8.43,13.85,2.25],dx:-20,dy:0,s:'1½ in',tx:-24,ty:4},
+      {t:'text',at:[9.2,13.85,2.25],dx:-70,dy:66,s:'terminals down',lead:1,anchor:'end'},
+      {t:'text',at:[.95,16.35,T],dx:40,dy:44,s:'strap: screw into the floor both sides',lead:1,anchor:'start'}]},
+  s13:{view:BR,k:12,alt:'The service box screwed to the back gable',parts:[...painted([...BODY,'E',...ROOFS]),...L(CAP),mv('TB',[0,2.5,0],{f:'neu'}),mv('TL',[0,2.5,0],{f:'neu'})],
+    notes:[eye(),{t:'arrow',from:[CX,19.6,9.4],to:[CX,17.1,9.4]},{t:'call',at:[7.64,18,11.15],dx:36,dy:-24,s:'T'},{t:'text',at:[CX,14.75,7.375],dx:60,dy:70,s:'¼ in above G\u2019s bottom edge',lead:1,anchor:'start'}]},
+  s14:{k:8,alt:'Each solar panel lowered onto four Z-brackets on its roof board',
+    parts:[...painted([...BODY,'L',...ROOFS]),...L(CAP),pt('W'),pt('TUBE'),...L(ZB,{f:'neu'}),mv('PV1',[-3.5,0,3.5]),mv('PV2',[3.5,0,3.5])],
+    notes:[eye(),{t:'arrow',from:[16.6,9,10.8],to:[14.2,9,8.4]},{t:'arrow',from:[-5.85,9,10.8],to:[-3.45,9,8.4]},
+      {t:'call',at:[-4.55,2.4,5.9],dx:-34,dy:30,s:'107'},{t:'call',at:[16,3,12],dx:44,dy:-26,s:'P'},{t:'text',at:[8.5,14,11],dx:40,dy:-60,s:'leads into glands over the bay',lead:1,anchor:'start'}]},
+  s16:{view:BR,k:12,alt:'The back door screwed over the bay opening with weatherstrip around its edge',parts:[...painted([...BODY,...ROOFS]),...L(CAP),pt('TB'),pt('TL'),mv('E',[0,4,0],{f:'neu'}),
+      {a:[0,14,0],b:[T,14.12,7.25],f:'neu'},{a:[10,14,0],b:[10.75,14.12,7.25],f:'neu'},{a:[T,14,0],b:[10,14.12,T],f:'neu'},{a:[0,13.88,7.25],b:[10.75,14,7.375],f:'neu'}],
+    notes:[eye(),...leds,
+      {t:'arrow',from:[CX,20.2,3.6],to:[CX,16.2,3.6]},...[[.375,1.5],[.375,6],[10.375,1.5],[10.375,6],[3.5,.375],[7.25,.375]].map(([x,z])=>scr([x,18.75,z],[0,-1,0],1.4)),
+      {t:'call',at:[10.75,18.4,5],dx:36,dy:10,s:'E'},{t:'text',at:[10.375,14.12,6],dx:-40,dy:-50,s:'weatherstrip',lead:1,anchor:'end'}]},
+  s17:{k:6.4,alt:'The feeder hanging by a chain from the arm of a feeder pole, with a baffle on the pole',parts:HOUSE(),notes:[...lens,...poleNotes]}
+};
+const PARTS={
+  A:{p:[{a:[0,0,0],b:[9.25,14,T]}],k:5.4},B:{p:[{a:[0,0,0],b:[T,5,1.5],holes:holes(0,[T],[[.5,.875]],.19)}],k:9},C:{p:[{a:[0,0,0],b:[T,10,9.25],holes:holes(0,[T],[[4.6,2.5],[9,8.3]],.375)}],k:5.4},
+  D:{p:[{poly:[[0,0],[9.25,0],[9.25,9.25],[4.625,13.875],[0,9.25]],ax:1,t:[0,T],holes:holes(1,[0],[[4.625,2.5]],1.19)}],k:5,v:ISO},
+  E:{p:[{a:[0,0,0],b:[10.75,T,7.25]}],k:5.4},F:{p:[{poly:[[0,0],[10.75,0],[10.75,1.875],[5.375,7.25],[0,1.875]],ax:1,t:[0,T],holes:holes(1,[0],[[5.375,2.875]],.875)}],k:5.4},
+  G:{p:[{poly:[[0,0],[10.75,0],[10.75,1.875],[5.375,7.25],[0,1.875]],ax:1,t:[0,T],holes:holes(1,[0],[[4.6,1.625],[6.15,1.625]],.5)}],k:5.4},
+  H:{p:[{a:[0,0,0],b:[14.25,16,.25]}],k:4},J:{p:[{a:[0,0,0],b:[10.75,.375,.375]}],k:6},K:{p:[{a:[0,0,0],b:[9.25,.5,.5]}],k:6},L:{p:[{a:[0,0,0],b:[3.5,T,3.5]}],k:9},
+  M:{p:[{poly:circ(0,0,1.19),ax:1,t:[0,3.625],f:'pvc',smooth:1,holes:holes(1,[0],[[0,0]],1.03)}],k:12},
+  N:{p:[{poly:[[0,0],[-1.06,-1.06],[-1.0,-1.12],[0,-.12]],ax:1,t:[0,16],f:'grey'},{poly:[[0,0],[1.06,-1.06],[1.0,-1.12],[0,-.12]],ax:1,t:[0,16],f:'grey'}],k:5},
+  W:{p:[{a:[0,0,0],b:[10.75,.12,5.875],f:'glass'}],k:6.5},
+  PV:{p:[{a:[0,0,0],b:[13.4,15,1],f:'panel',grid:{A:[0,0,1],B:[0,15,1],C:[13.4,15,1],D:[13.4,0,1],nu:9,nv:4,n:[0,0,1]}}],k:4},
+  BAT:{p:[{a:[0,0,0],b:[6,3.9,3.7],f:'blue'}],k:8},VIC:{p:[{a:[0,0,0],b:[4.45,1.57,3.94],f:'vic'}],k:9},
+  S:{p:[{a:[0,0,0],b:[3.94,1.97,2.68],f:'grey'}],k:11},T:{p:[{a:[0,0,0],b:[4.53,1.55,3.54],f:'grey'},{a:[0,1.55,0],b:[4.53,2.17,3.54],f:'glass'}],k:10}};
+
+document.querySelectorAll('[data-scene]').forEach(el=>{const id=el.dataset.scene;try{el.innerHTML=render(id,SC[id])}catch(e){el.textContent='(drawing failed: '+e.message+')'}});
+document.querySelectorAll('[data-part]').forEach(el=>{const id=el.dataset.part,d=PARTS[id];try{el.innerHTML=render('p'+id,{k:d.k,view:d.v||ISO,parts:d.p,alt:'Part '+id})}catch(e){el.textContent='(drawing failed: '+e.message+')'}});
+
+/* ---------- flat drawings ---------- */
+const arrowDefs=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs>`;
+const dimH=(x1,x2,y,s,mid)=>`<path d="M${x1} ${y}H${x2}" stroke="#111" stroke-width="1" marker-start="url(#${mid})" marker-end="url(#${mid})"/><text x="${(x1+x2)/2}" y="${y-5}" text-anchor="middle" font-size="12.5" font-weight="600" paint-order="stroke" stroke="#fff" stroke-width="4">${esc(s)}</text>`;
+const dimV=(x,y1,y2,s,mid,side=1)=>`<path d="M${x} ${y1}V${y2}" stroke="#111" stroke-width="1" marker-start="url(#${mid})" marker-end="url(#${mid})"/><text x="${x+side*6}" y="${(y1+y2)/2+4}" text-anchor="${side>0?'start':'end'}" font-size="12.5" font-weight="600" paint-order="stroke" stroke="#fff" stroke-width="4">${esc(s)}</text>`;
+const label=(x,y,s,o='')=>`<text x="${x}" y="${y}" font-size="12.5" ${o} paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${esc(s)}</text>`;
+const tag=(x,y,l)=>`<circle cx="${x}" cy="${y}" r="${l.length>1?17:12}" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="${x}" y="${y+(l.length>1?4:5)}" text-anchor="middle" font-size="${l.length>1?11:13}" font-weight="800">${l}</text>`;
+
+/* boards: 10 px per inch */
+function board(id,title,len,thick,cuts,note){
+  const W=20+len*10+64,H=78+thick,mid='mk'+id;let x=20,b='';
+  b+=`<text x="20" y="18" font-size="14" font-weight="700">${esc(title)}</text>`;
+  b+=`<rect x="20" y="30" width="${len*10}" height="${thick}" fill="url(#hatch)" stroke="#111" stroke-width="1.4"/>`;
+  for(const[l,inch,lab]of cuts){const w=inch*10;b+=`<rect x="${x}" y="30" width="${w}" height="${thick}" fill="#fff" stroke="#111" stroke-width="1.4"/>`;
+    if(l&&thick>=24)b+=tag(x+w/2,30+thick/2,l);
+    b+=dimH(x+1,x+w-1,30+thick+22,lab,mid);x+=w+1.3;b+=`<path d="M${x-.6} 24V${36+thick}" stroke="#111" stroke-width="1.4" stroke-dasharray="3 2"/>`}
+  b+=`<text x="${20+len*10+6}" y="${30+thick/2+5}" font-size="12" fill="#555">${note||'offcut'}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">${arrowDefs(mid)}${b}</svg>`}
+const BOARDS={
+  b110:board('a','Cedar 1×10, 6 ft (72 in)',72,64,[['A',14,'14'],['C',10,'10'],['C',10,'10'],['D',13.875,'13⅞'],['L',3.5,'3½']]),
+  b18:board('b','Cedar 1×8, 4 ft (48 in)',48,52,[['F',10.75,'10¾'],['G',10.75,'10¾'],['E',10.75,'10¾']]),
+  b12:board('c','Cedar or pine 1×2, 4 ft (48 in)',48,12,[['B',5,'5 = B'],['B',5,'5 = B']]),
+  dowel:board('d','Hardwood dowel, ⅜ in × 36 in',36,7,[['',10.75,'10¾ = J']]),
+  sq:board('e','Square dowel, ½ in × 36 in',36,9,[['',9.25,'9¼ = K']]),
+  pvc:board('f','2 in PVC pipe, 2 ft (24 in)',24,24,[['M',3.625,'3⅝']]),
+  alu:board('g','Aluminium angle, 1½ × 1½ in, 3 ft (36 in)',36,15,[['N',16,'16 = N']]),
+  rod:board('h','¼-20 threaded rod, 24 in',24,5,[['',17,'17 = 105']])};
+document.querySelectorAll('[data-board]').forEach(el=>el.innerHTML=BOARDS[el.dataset.board]);
+
+/* screws and small hardware */
+document.querySelectorAll('[data-screw]').forEach(el=>{const l=+el.dataset.screw,w=Math.round(l*44)+10;el.innerHTML=`<svg viewBox="0 0 ${w} 24" width="${w}" height="24" aria-hidden="true"><rect x="1" y="2" width="7" height="20" rx="1.5" fill="#111"/><path d="M8 7H${w-12}L${w-2} 12L${w-12} 17H8z" fill="#fff" stroke="#111" stroke-width="1.6"/>${Array.from({length:Math.floor((w-24)/6)},(_,i)=>`<path d="M${15+i*6} 7l-3 10" stroke="#111" stroke-width="1.1"/>`).join('')}</svg>`});
+const HW={
+  rod:`<circle cx="12" cy="20" r="8" fill="none" stroke="#111" stroke-width="3"/><path d="M20 20H90" stroke="#111" stroke-width="5"/>${Array.from({length:12},(_,i)=>`<path d="M${24+i*5.5} 16l-2 8" stroke="#fff" stroke-width="1"/>`).join('')}<rect x="44" y="13" width="7" height="14" fill="#ddd" stroke="#111"/>`,
+  chain:Array.from({length:6},(_,i)=>`<rect x="${4+i*14}" y="${i%2?13:9}" width="18" height="${i%2?8:16}" rx="${i%2?4:8}" fill="none" stroke="#111" stroke-width="2.4"/>`).join(''),
+  z:`<path d="M6 32H26V10H52V2" fill="none" stroke="#111" stroke-width="5" stroke-linejoin="round"/><circle cx="15" cy="32" r="1.8" fill="#fff"/><circle cx="40" cy="10" r="1.8" fill="#fff"/>`,
+  strap:`<rect x="4" y="12" width="86" height="12" fill="#ddd" stroke="#111" stroke-width="1.4"/>${Array.from({length:8},(_,i)=>`<circle cx="${10+i*11}" cy="18" r="2.6" fill="#fff" stroke="#111"/>`).join('')}`,
+  gland:`<path d="M10 30h40v-8H10z" fill="#ddd" stroke="#111" stroke-width="1.4"/><path d="M14 22v-8h32v8" fill="#eee" stroke="#111" stroke-width="1.4"/><path d="M18 14c0-10 24-10 24 0" fill="#fff" stroke="#111" stroke-width="1.4"/><path d="M16 30v6h28v-6" fill="#ccc" stroke="#111" stroke-width="1.4"/>`,
+  vent:`<path d="M12 26h36v-8H12z" fill="#ddd" stroke="#111" stroke-width="1.4"/><path d="M18 18c0-12 24-12 24 0" fill="#fff" stroke="#111" stroke-width="1.4"/><path d="M20 26v8h20v-8" fill="#ccc" stroke="#111" stroke-width="1.4"/><path d="M24 13h12" stroke="#111"/>`,
+  foam:`<ellipse cx="30" cy="20" rx="22" ry="14" fill="#555" stroke="#111"/><ellipse cx="30" cy="20" rx="10" ry="6" fill="#fff" stroke="#111"/><path d="M52 20h38v8H50" fill="#555" stroke="#111"/>`,
+  screen:`<rect x="10" y="4" width="34" height="34" fill="#fff" stroke="#111" stroke-width="1.4"/>${Array.from({length:7},(_,i)=>`<path d="M${14+i*4.5} 4V38M10 ${8+i*4.5}H44" stroke="#888" stroke-width=".8"/>`).join('')}`};
+document.querySelectorAll('[data-hw]').forEach(el=>el.innerHTML=`<svg viewBox="0 0 96 40" width="96" height="40" aria-hidden="true">${HW[el.dataset.hw]}</svg>`);
+
+/* tools */
+const S='fill="none" stroke="#111" stroke-linejoin="round" stroke-linecap="round"';
+const TOOLS={
+  saw:`<path d="M6 44L52 22l4 8-46 20z" ${S}/><path d="M10 50l3-3 3 2 3-3 3 2 3-3 3 2 3-3 3 2 3-3 3 2" ${S} stroke-width="1.4"/><path d="M52 22l12-6 4 12-12 4z" ${S}/>`,
+  hacksaw:`<path d="M10 22h46v26H10z" ${S}/><path d="M10 48h46" ${S} stroke-width="1.4"/><path d="M14 48l2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3" ${S} stroke-width="1"/><path d="M56 30l10 4v14h-6" ${S}/>`,
+  drill:`<path d="M10 22h34v14H10z" ${S}/><path d="M44 25h8v8h-8" ${S}/><path d="M52 29h14" ${S}/><path d="M22 36l-4 22h14l2-22" ${S}/><path d="M16 58h22" ${S}/>`,
+  bits:`<path d="M14 62V12M28 62V18M42 62V10M56 62V16" ${S}/><path d="M14 12l-2 4M28 18l-2 4M42 10l-2 4M56 16l-2 4" ${S} stroke-width="1.4"/>`,
+  spade:`<path d="M36 6v30" ${S}/><path d="M24 36h24l-4 18h-16z" ${S}/><path d="M36 54v8" ${S}/>`,
+  holesaw:`<ellipse cx="36" cy="22" rx="22" ry="8" ${S}/><path d="M14 22v24M58 22v24" ${S}/><path d="M14 46l4 4 4-4 4 4 4-4 4 4 4-4 4 4 4-4 4 4 4-4" ${S} stroke-width="1.6"/><path d="M36 22V4" ${S}/>`,
+  step:`<path d="M36 4v12" ${S}/><path d="M24 16h24v8h-4v8h-4v8h-4v8h-4v-8h-4v-8h-4v-8h-4z" ${S}/>`,
+  wrench:`<path d="M14 58l30-30" ${S} stroke-width="6"/><path d="M44 28a12 12 0 1 1 10 6l-4-6 6-6 6 4a12 12 0 0 1-18 2" ${S}/>`,
+  tape:`<rect x="8" y="18" width="38" height="38" rx="8" ${S}/><circle cx="27" cy="37" r="7" ${S}/><path d="M46 46h20v6H46" ${S}/>`,
+  square:`<path d="M10 10h10v42h42v10H10z" ${S}/><path d="M24 50v6M30 50v6M36 50v6M42 50v6" ${S} stroke-width="1.4"/><path d="M48 14l14-6-4 16z" ${S}/>`,
+  clamp:`<path d="M14 10h36v12H26v28h24v12H14z" ${S}/><path d="M50 22v6M50 44v6" ${S}/><path d="M44 28h12M44 44h12" ${S}/>`,
+  knife:`<path d="M6 46l30-14h22l8 6-8 6H34z" ${S}/><path d="M58 32l8-12 2 18" ${S}/>`,
+  rule:`<rect x="6" y="28" width="62" height="14" ${S}/><path d="M14 28v6M22 28v4M30 28v6M38 28v4M46 28v6M54 28v4M62 28v6" ${S} stroke-width="1.4"/>`,
+  sand:`<rect x="10" y="16" width="52" height="40" ${S}/>${Array.from({length:12},(_,i)=>`<circle cx="${18+(i%4)*12}" cy="${24+Math.floor(i/4)*12}" r="1.6" fill="#111"/>`).join('')}`,
+  caulk:`<rect x="8" y="24" width="40" height="14" ${S}/><path d="M48 28l16 3-16 3" ${S}/><path d="M14 38l-4 22M22 38l10 18" ${S}/><path d="M2 31h6" ${S}/>`,
+  brush:`<path d="M34 6v26" ${S} stroke-width="6"/><path d="M26 32h16v8H26z" ${S}/><path d="M24 40h20l2 22H22z" ${S}/><path d="M28 48v12M34 48v12M40 48v12" ${S} stroke-width="1.2"/>`,
+  glue:`<path d="M10 20h36l6 6-6 6H10z" ${S}/><path d="M52 26h10" ${S}/><path d="M22 32l-4 26h12l4-26" ${S}/><path d="M2 26h8" ${S}/>`,
+  strip:`<path d="M10 62l18-30M38 62L20 32" ${S}/><path d="M20 32l6-24M28 32l-6-24" ${S}/><circle cx="24" cy="32" r="3" ${S}/><path d="M40 20h26" ${S}/>`,
+  meter:`<rect x="16" y="6" width="40" height="58" rx="6" ${S}/><rect x="22" y="12" width="28" height="14" ${S}/><circle cx="36" cy="42" r="9" ${S}/><path d="M36 42l5-5" ${S}/>`,
+  solder:`<path d="M8 58l26-26" ${S} stroke-width="5"/><path d="M34 32l16-16" ${S}/><path d="M50 16l12-10" ${S} stroke-width="1.4"/>`,
+  screwdriver:`<path d="M10 60l18-18" ${S} stroke-width="7"/><path d="M28 42l30-30" ${S}/><path d="M58 12l4-4" ${S} stroke-width="1.4"/>`};
+document.querySelectorAll('[data-tool]').forEach(el=>el.innerHTML=`<svg viewBox="0 0 72 72" stroke-width="2.2" aria-hidden="true">${TOOLS[el.dataset.tool]}</svg>`);
+
+/* warning icons */
+const X=`<path d="M70 10l40 40M110 10L70 50" stroke="#d22" stroke-width="5" stroke-linecap="round"/>`;
+const ICONS={
+  short:`<rect x="12" y="22" width="70" height="44" rx="3" fill="#bccdf0" stroke="#111" stroke-width="2"/><rect x="20" y="14" width="12" height="8" fill="#fff" stroke="#111" stroke-width="2"/><rect x="60" y="14" width="12" height="8" fill="#fff" stroke="#111" stroke-width="2"/><text x="26" y="12" text-anchor="middle" font-size="12" font-weight="800">+</text><text x="66" y="12" text-anchor="middle" font-size="12" font-weight="800">−</text><path d="M18 18L76 10" stroke="#555" stroke-width="6" stroke-linecap="round"/>${X}`,
+  usb:`<rect x="10" y="22" width="70" height="34" rx="3" fill="#7fbf7f" stroke="#111" stroke-width="2"/><rect x="2" y="34" width="12" height="10" fill="#ccc" stroke="#111" stroke-width="1.6"/><path d="M2 39H-10" stroke="#111" stroke-width="3"/>${X}`,
+  order:`<g font-size="13" font-weight="800" text-anchor="middle"><circle cx="20" cy="36" r="15" fill="#fff" stroke="#111" stroke-width="2"/><text x="20" y="41">1</text><circle cx="60" cy="36" r="15" fill="#fff" stroke="#111" stroke-width="2"/><text x="60" y="41">2</text><circle cx="100" cy="36" r="15" fill="#fff" stroke="#111" stroke-width="2"/><text x="100" y="41">3</text></g><path d="M36 36h6M76 36h6" stroke="#111" stroke-width="2"/><text x="20" y="70" text-anchor="middle" font-size="11">battery</text><text x="60" y="70" text-anchor="middle" font-size="11">load</text><text x="100" y="70" text-anchor="middle" font-size="11">panels</text>`,
+  weight:`<path d="M20 74V10H72v8" fill="none" stroke="#333" stroke-width="4"/><path d="M72 18v8" stroke="#111" stroke-width="2"/><path d="M56 40l16-14 16 14v22H56z" fill="#ddd" stroke="#111" stroke-width="2"/><text x="72" y="56" text-anchor="middle" font-size="12" font-weight="800">25 lb</text><text x="94" y="14" font-size="12" font-weight="700">35 lb+</text>`,
+  heat:`<circle cx="30" cy="30" r="12" fill="#ffd34d" stroke="#111" stroke-width="2"/>${Array.from({length:8},(_,i)=>{const a=i/8*2*Math.PI;return`<path d="M${30+Math.cos(a)*17} ${30+Math.sin(a)*17}L${30+Math.cos(a)*23} ${30+Math.sin(a)*23}" stroke="#111" stroke-width="2"/>`}).join('')}<rect x="70" y="10" width="12" height="44" rx="6" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="76" cy="60" r="9" fill="#e33" stroke="#111" stroke-width="2"/><rect x="73" y="26" width="6" height="30" fill="#e33"/>`,
+  glue:`<path d="M30 70V30l10-14h10l10 14v40z" fill="#fff" stroke="#111" stroke-width="2"/><path d="M42 16V4h6v12" fill="#fff" stroke="#111" stroke-width="2"/><text x="45" y="52" text-anchor="middle" font-size="10" font-weight="800">III</text><path d="M80 40h40v18H80z" fill="#fff" stroke="#111" stroke-width="2"/><path d="M90 28l6 10M100 24l2 12" stroke="#111" stroke-width="2"/>`};
+document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=`<svg viewBox="-12 0 136 78" width="136" height="78" aria-hidden="true">${ICONS[el.dataset.icon]}</svg>`);
+
+const FLAT={};
+
+/* plywood: 8 px per inch */
+FLAT.ply=(()=>{const s=8,m='mp',ox=20,oy=30;let b=`<rect x="${ox}" y="${oy}" width="${48*s}" height="${24*s}" fill="url(#hatch)" stroke="#111" stroke-width="1.4"/>`;
+  for(const i of[0,1]){const x=ox+i*(16*s+2);b+=`<rect x="${x}" y="${oy}" width="${16*s}" height="${14.25*s}" fill="#fff" stroke="#111" stroke-width="1.4"/>`+tag(x+8*s,oy+7*s,'H')}
+  b+=dimH(ox,ox+16*s,oy+14.25*s+18,'16',m)+dimV(ox+32*s+12,oy,oy+14.25*s,'14¼',m)+label(ox,18,'¼ in plywood, 2 × 4 ft (exterior or sanded)','font-weight="700" font-size="14"')+label(ox+48*s-4,oy+20*s,'offcut','text-anchor="end" fill="#555"');
+  return `<svg viewBox="0 0 ${48*s+50} ${24*s+50}" width="${48*s+50}" height="${24*s+50}" role="img" aria-label="Two roof boards cut from one plywood sheet">${arrowDefs(m)}${b}</svg>`})();
+
+/* peaks: 12 px per inch */
+FLAT.peaks=(()=>{const s=12,m='mq';let b='';
+  const peak=(ox,oy,w,h,side,l,ls)=>{const y0=oy+h*s,ys=oy+(h-side)*s,xc=ox+w/2*s;
+    return `<rect x="${ox}" y="${oy}" width="${w*s}" height="${h*s}" fill="none" stroke="#999" stroke-dasharray="4 3"/><path d="M${ox} ${oy}H${xc}L${ox} ${ys}z M${ox+w*s} ${oy}H${xc}L${ox+w*s} ${ys}z" fill="url(#hatch)" stroke="none"/>`+
+      `<path d="M${ox} ${y0}H${ox+w*s}V${ys}L${xc} ${oy}L${ox} ${ys}z" fill="#fff" stroke="#111" stroke-width="1.6"/>`+tag(xc,y0-28,l)+
+      dimV(ox-10,ys,y0,ls,m,-1)+`<path d="M${xc} ${oy-8}v8" stroke="#111" stroke-width="1.4"/>`+label(xc,oy-12,'centre','text-anchor="middle"')+label(ox+w*s*.22,oy+(h-side)*s*.45,'45°','text-anchor="middle" font-weight="700"')};
+  b+=peak(64,40,9.25,13.875,9.25,'D','9¼');
+  b+=peak(64+9.25*s+80,40+6.6*s,10.75,7.25,1.875,'F G','1⅞');
+  b+=label(64+9.25*s+80,40+6.6*s+7.25*s+22,'F and G: the same shape');
+  return `<svg viewBox="0 0 ${64+9.25*s+80+10.75*s+20} ${40+13.875*s+44}" width="${64+9.25*s+80+10.75*s+20}" height="${40+13.875*s+44}" role="img" aria-label="Marking and cutting the 45 degree peaks on the partition and gables">${arrowDefs(m)}${b}</svg>`})();
+
+/* acrylic */
+FLAT.acrylic=(()=>{const m='ma';let b='';
+  const fr=(x,n)=>`<rect x="${x}" y="0" width="200" height="170" rx="8" fill="none" stroke="#bbb"/><circle cx="${x+18}" cy="18" r="12" fill="#111"/><text x="${x+18}" y="23" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${n}</text>`;
+  const s=9.2,ox=48,oy=24;
+  b+=fr(0,1)+`<rect x="${ox}" y="${oy}" width="${11*s}" height="${14*s}" fill="#e7f3fb" stroke="#111" stroke-width="1.5"/><rect x="${ox+.125*s}" y="${oy+.2*s}" width="${10.75*s}" height="${5.875*s}" fill="none" stroke="#111" stroke-dasharray="5 3" stroke-width="1.5"/><text x="${ox+5.5*s}" y="${oy+3.4*s}" text-anchor="middle" font-size="13" font-weight="800">W</text><rect x="${ox+.125*s}" y="${oy+6.5*s}" width="${2*s}" height="${1*s}" fill="none" stroke="#111" stroke-dasharray="3 2" stroke-width="1.5"/><text x="${ox+3.2*s}" y="${oy+7.3*s}" font-size="11">strip</text>`;
+  b+=fr(215,2)+`<rect x="235" y="60" width="150" height="90" fill="#e7f3fb" stroke="#111" stroke-width="1.5"/><rect x="225" y="78" width="170" height="12" fill="#ddd" stroke="#111" stroke-width="1.5"/><path d="M290 96l40-4" stroke="#111" stroke-width="1.2" stroke-dasharray="2 2"/><path d="M330 92l26-14 10 6-28 14z" fill="#fff" stroke="#111" stroke-width="1.6"/><path d="M356 78l8-4 4 6-4 4" fill="#ccc" stroke="#111"/><text x="310" y="132" text-anchor="middle" font-size="13" font-weight="700">×8–10</text>`;
+  b+=fr(430,3)+`<rect x="440" y="96" width="120" height="64" fill="#ddd" stroke="#111" stroke-width="1.5"/><rect x="455" y="84" width="105" height="12" fill="#e7f3fb" stroke="#111" stroke-width="1.5"/><path d="M560 84l40 6v12l-40-6z" fill="#e7f3fb" stroke="#111" stroke-width="1.5"/><path d="M592 40v30" stroke="#111" stroke-width="2" marker-end="url(#${m})"/>`;
+  b+=fr(645,4)+`<rect x="700" y="60" width="70" height="70" fill="#e7f3fb" stroke="#111" stroke-width="1.5"/><path d="M690 140h90v14h-90z" fill="#f3e2b8" stroke="#111"/><path d="M700 150l20-6M730 150l20-6M760 150l12-4" stroke="#111"/><path d="M712 60l6-10 8 10" fill="none" stroke="#111" stroke-width="1.4"/><text x="735" y="45" text-anchor="middle" font-size="12">film off last</text>`;
+  return `<svg viewBox="0 0 845 172" width="845" height="172" role="img" aria-label="Four frames: mark, score, snap, sand">${arrowDefs(m)}${b}</svg>`})();
+
+/* drilling: 12 px per inch */
+FLAT.drill=(()=>{const s=12,m='md';let b='';
+  const head=(ox,oy,l,q,note)=>tag(ox+14,oy-20,l)+`<text x="${ox+32}" y="${oy-15}" font-size="13" font-weight="700">${q}</text>`+(note?`<text x="${ox+60}" y="${oy-15}" font-size="12" fill="#444">${esc(note)}</text>`:'');
+  const hole=(ox,oy,x,y,r,f='#2a2a2a')=>`<circle cx="${ox+x*s}" cy="${oy+y*s}" r="${Math.max(r*s,1.6)}" fill="${f}"/>`;
+  const pent=(ox,oy,w,h,side)=>`<path d="M${ox} ${oy+h*s}H${ox+w*s}V${oy+(h-side)*s}L${ox+w/2*s} ${oy}L${ox} ${oy+(h-side)*s}z" fill="#fff" stroke="#111" stroke-width="1.5"/>`;
+  const rect=(ox,oy,w,h)=>`<rect x="${ox}" y="${oy}" width="${w*s}" height="${h*s}" fill="#fff" stroke="#111" stroke-width="1.5"/>`;
+  // D: 9.25 x 13.875, tube hole 2 3/8 centred, 2 1/2 up
+  let ox=30,oy=50;b+=head(ox,oy,'D','×1')+pent(ox,oy,9.25,13.875,9.25)+hole(ox,oy,4.625,13.875-2.5,1.19)+dimV(ox+9.25*s+10,oy+(13.875-2.5)*s,oy+13.875*s,'2½',m)+label(ox,oy+13.875*s+20,'Ø 2⅜ in hole saw, centred');
+  // F: 10.75 x 7.25, fill hole 1 3/4 at 2 7/8 up, pivot pilot 1/8 at 4 5/8 up
+  ox=210;oy=50;b+=head(ox,oy,'F','×1')+pent(ox,oy,10.75,7.25,1.875)+hole(ox,oy,5.375,7.25-2.875,.875)+hole(ox,oy,5.375,7.25-4.625,.0625)+dimV(ox+10.75*s+10,oy+(7.25-2.875)*s,oy+7.25*s,'2⅞',m)+dimV(ox+10.75*s+44,oy+(7.25-4.625)*s,oy+7.25*s,'4⅝',m)+label(ox,oy+7.25*s+20,'Ø 1¾ in hole saw, centred;')+label(ox,oy+7.25*s+36,'⅛ in pilot above it for the cover');
+  // G: same shape, two 1 in holes 1 1/2 apart, 1 5/8 up
+  ox=440;oy=50;b+=head(ox,oy,'G','×1')+pent(ox,oy,10.75,7.25,1.875)+hole(ox,oy,4.625,7.25-1.625,.5)+hole(ox,oy,6.125,7.25-1.625,.5)+dimH(ox+4.625*s,ox+6.125*s,oy+7.25*s+16,'1½',m)+dimV(ox+10.75*s+10,oy+(7.25-1.625)*s,oy+7.25*s,'1⅝',m)+label(ox,oy+7.25*s+40,'Ø 1 in spade bit, centred pair');
+  // C: 10 long x 9.25, vents 3/4: (4.6 from front, 2.5 up) and (9 from front, 8.3 up); front edge at left
+  ox=680;oy=50;b+=head(ox,oy,'C','×2')+rect(ox,oy,10,9.25)+hole(ox,oy,4.6,9.25-2.5,.375)+hole(ox,oy,9,9.25-8.3,.375)+dimH(ox,ox+4.6*s,oy+9.25*s+16,'4⅝',m)+dimH(ox,ox+9*s,oy+9.25*s+34,'9',m)+dimV(ox-10,oy+(9.25-2.5)*s,oy+9.25*s,'2½',m,-1)+dimV(ox+10*s+10,oy+(9.25-8.3)*s,oy+9.25*s,'8¼',m)+label(ox,oy+9.25*s+58,'Ø ¾ in spade bit. Front edge')+label(ox,oy+9.25*s+74,'at the left; drill both the same.');
+  // A: 14 long x 9.25 wide, front at left; drains 1/4 at 2 from front (1.75, centre, 7.5 across); rod hole 5/16 at 9.5, centred
+  ox=30;oy=330;b+=head(ox,oy,'A','×1')+rect(ox,oy,14,9.25)+[1.75,4.625,7.5].map(y=>hole(ox,oy,2,y,.125)).join('')+hole(ox,oy,9.5,4.625,.16)+dimH(ox,ox+2*s,oy+9.25*s+16,'2',m)+dimH(ox,ox+9.5*s,oy+9.25*s+34,'9½',m)+dimV(ox+14*s+10,oy+4.625*s,oy+9.25*s,'4⅝',m)+label(ox,oy+9.25*s+58,'Front at the left. Drains Ø ¼ in;')+label(ox,oy+9.25*s+74,'rod hole Ø 5/16 in, centred.');
+  // B: 5 x 1.5, perch hole 3/8 at 1/2 from the front, 7/8 up
+  ox=290;oy=330;b+=head(ox,oy,'B','×2')+rect(ox,oy,5,1.5)+hole(ox,oy,.5,1.5-.875,.19)+dimH(ox,ox+.5*s,oy+1.5*s+16,'½',m)+dimV(ox+5*s+10,oy+(1.5-.875)*s,oy+1.5*s,'⅞',m)+label(ox,oy+1.5*s+40,'Ø ⅜ in through the ¾ in face.')+label(ox,oy+1.5*s+56,'Front end at the left.');
+  // N: 16 long, rod hole 5/16 at 8 1/2 from the front
+  ox=290;oy=460;b+=head(ox,oy,'N','×1')+rect(ox,oy,16,1.5)+`<path d="M${ox} ${oy+.75*s}H${ox+16*s}" stroke="#111"/>`+hole(ox,oy,8.5,.75,.16)+dimH(ox,ox+8.5*s,oy+1.5*s+16,'8½',m)+label(ox,oy+1.5*s+40,'Ø 5/16 in through the corner of the angle.');
+  // W: 10.75 x 5.875, four 9/64 holes 3/8 from the sides, 1/2 up and 1/2 from the top
+  ox=600;oy=330;b+=head(ox,oy,'W','×1')+`<rect x="${ox}" y="${oy}" width="${10.75*s}" height="${5.875*s}" fill="#e7f3fb" stroke="#111" stroke-width="1.5"/>`+[[.375,.5],[10.375,.5],[.375,5.375],[10.375,5.375]].map(([x,y])=>hole(ox,oy,x,y,.07)).join('')+dimH(ox,ox+.375*s,oy+5.875*s+16,'⅜',m)+dimV(ox+10.75*s+10,oy+5.375*s,oy+5.875*s,'½',m)+dimV(ox+10.75*s+10,oy,oy+.5*s,'½',m)+label(ox,oy+5.875*s+40,'Ø 9/64 in, step bit, slowly. Same at each corner.');
+  return `<svg viewBox="0 0 960 530" width="960" height="530" role="img" aria-label="Hole positions for the partition, gables, walls, floor, tray sides, ridge cap and window">${arrowDefs(m)}${b}</svg>`})();
+
+/* Pi box S: 1.1 px per mm */
+FLAT.boxS=(()=>{const s=1.1,m='mb';let b='';
+  const face=(ox,oy,w,h,title)=>`<rect x="${ox}" y="${oy}" width="${w*s}" height="${h*s}" rx="6" fill="#f3f3f3" stroke="#111" stroke-width="1.6"/><text x="${ox+w*s/2}" y="${oy+h*s+20}" text-anchor="middle" font-size="13" font-weight="700">${esc(title)}</text>`;
+  const hole=(ox,oy,x,y,d)=>`<circle cx="${ox+x*s}" cy="${oy+y*s}" r="${d/2*s}" fill="#2a2a2a"/>`;
+  let ox=20,oy=30;b+=face(ox,oy,100,50,'bottom')+hole(ox,oy,78,25,25)+dimH(ox+78*s,ox+100*s,oy-8,'22 mm',m)+label(ox+30*s,oy+29*s,'Ø 25','text-anchor="middle"');
+  ox=170;b+=face(ox,oy,100,50,'top')+hole(ox,oy,35,25,12.5)+hole(ox,oy,65,25,12.5)+label(ox+50*s,oy+48*s,'2 × PG7, Ø 12.5','text-anchor="middle" font-size="12"');
+  ox=320;b+=face(ox,oy,68,50,'left side')+hole(ox,oy,34,25,12)+label(ox+34*s,oy+46*s,'M12 vent','text-anchor="middle" font-size="12"');
+  // inside view: base 100 x 68
+  const bx=500,by=20,t=1.6;b+=`<rect x="${bx}" y="${by}" width="${100*t}" height="${68*t}" rx="8" fill="#f3f3f3" stroke="#111" stroke-width="2"/>`;
+  b+=`<rect x="${bx+12*t}" y="${by+6*t}" width="${65*t}" height="${56*t}" rx="3" fill="#6fb36f" stroke="#111" stroke-width="1.6"/>${[[3.5,3.5],[61.5,3.5],[3.5,52.5],[61.5,52.5]].map(([a,c])=>`<circle cx="${bx+(12+a)*t}" cy="${by+(6+c)*t}" r="3" fill="#fff" stroke="#111"/>`).join('')}<rect x="${bx+16*t}" y="${by+9*t}" width="${57*t}" height="${7*t}" fill="#222"/>`;
+  b+=`<rect x="${bx+82*t}" y="${by+50*t}" width="${14*t}" height="${10*t}" fill="#8e6fbf" stroke="#111"/>`;
+  b+=`<path d="M${bx+78*t} ${by+68*t}V${by+40*t}H${bx+70*t}" fill="none" stroke="#e0a040" stroke-width="5"/>`;
+  b+=`<circle cx="${bx+35*t}" cy="${by}" r="7" fill="#ccc" stroke="#111"/><circle cx="${bx+65*t}" cy="${by}" r="7" fill="#ccc" stroke="#111"/>`;
+  const lab=(x1,y1,x2,y2,s_,anc)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#111"/><text x="${x2+(anc==='end'?-4:4)}" y="${y2+4}" font-size="13" text-anchor="${anc}">${esc(s_)}</text>`;
+  b+=lab(bx+100*t,by+30*t,bx+100*t+20,by+30*t,'Pi + Witty Pi on standoffs','start');
+  b+=lab(bx+96*t,by+55*t,bx+100*t+20,by+60*t,'BME280','start');
+  b+=lab(bx+78*t,by+66*t,bx+100*t+20,by+92,'camera cable from below','start');
+  b+=lab(bx+65*t+7,by,bx+100*t+20,by+2,'glands on top','start');
+  b+=`<text x="${bx+50*t}" y="${by+68*t+20}" text-anchor="middle" font-size="13" font-weight="700">inside, seen from the lid side</text>`;
+  return `<svg viewBox="0 0 900 160" width="900" height="160" role="img" aria-label="Pi box hole positions and layout inside">${arrowDefs(m)}${b}</svg>`})();
+
+/* camera section: side view, front at the left, 30 px per inch */
+FLAT.section=(()=>{const s=30,m='mx',ox=70,oy=20,Y=y=>ox+(y+1.5)*s,Z=z=>oy+(9.6-z)*s;let b='';
+  const R=(y1,z1,y2,z2,fill,extra='')=>`<rect x="${Y(y1)}" y="${Z(z2)}" width="${(y2-y1)*s}" height="${(z2-z1)*s}" fill="${fill}" stroke="#111" stroke-width="1.4" ${extra}/>`;
+  b+=`<rect x="${Y(4)}" y="${Z(9.25)}" width="${6.6*s}" height="${8.5*s}" fill="none" stroke="#999" stroke-dasharray="4 3"/>`;
+  b+=R(-1.5,0,10.6,.75,'#fff');                                   // floor
+  b+=`<path d="M${Y(4)} ${Z(.75)}H${Y(7)}V${Z(6.6)}H${Y(4)}z" fill="url(#seedfill)" stroke="none"/>`;
+  b+=R(4.125,2.06,7.75,4.44,'#fafafa');                           // tube
+  b+=R(4.125,4.44,4.3,4.75,'#333')+R(4.125,1.75,4.3,2.06,'#333'); // foam ring
+  b+=R(4.15,2.75,4.27,3.75,'#e7f3fb')+R(4.27,2.85,4.33,3.65,'#3d8c40')+R(4.03,3.05,4.27,3.45,'#222'); // strip, camera, lens
+  b+=`<path d="M${Y(4.33)} ${Z(2.9)}C${Y(4.6)} ${Z(2.4)} ${Y(5)} ${Z(2.2)} ${Y(5.6)} ${Z(2.2)}H${Y(7.6)}C${Y(8.2)} ${Z(2.2)} ${Y(8.3)} ${Z(3)} ${Y(8.3)} ${Z(5.5)}" fill="none" stroke="#e0a040" stroke-width="4"/>`;
+  b+=R(7,.75,7.75,9.6,'#fff');                                    // partition
+  b+=R(7.75,5.5,9.72,8.18,'#f3f3f3');                             // Pi box
+  b+=R(3.88,1.5,4,7.375,'#cfe8f7');                               // window
+  b+=R(3.25,7.375,4,9.6,'#fff');                                  // gable band
+  b+=`<rect x="${Y(-1)}" y="${Z(1.5)}" width="${5*s}" height="${1.5*s}" fill="none" stroke="#999" stroke-dasharray="4 3"/>`; // tray side, behind
+  b+=R(0,.75,.5,1.25,'#fff');                                      // lip
+  b+=`<circle cx="${Y(-.5)}" cy="${Z(.9)}" r="${.19*s}" fill="#fff" stroke="#111" stroke-width="1.4"/>`;
+  b+=`<path d="M${Y(4.03)} ${Z(3.25)}L${Y(-.5)} ${Z(3.25)}" stroke="#555" stroke-dasharray="2 4"/>`;
+  b+=dimH(Y(-.5),Y(4.05),Z(3.25)-10,'about 4¾ in (12 cm)',m);
+  const lab=(x1,y1,x2,y2,t,anc='start')=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#111"/>`+label(x2+(anc==='end'?-4:4),y2+4,t,`text-anchor="${anc}"`);
+  b+=lab(Y(3.94),Z(6.8),Y(1.8),Z(6.8),'window W','end');
+  b+=lab(Y(4.2),Z(4.6),Y(1.8),Z(6.1),'foam ring','end');
+  b+=lab(Y(4.3),Z(3.6),Y(1.8),Z(5.4),'strip + camera','end');
+  b+=label(Y(5.95),Z(3.25)+4,'tube M','text-anchor="middle"');
+  b+=lab(Y(6.8),Z(2.2),Y(9.4),Z(1.8),'camera cable');
+  b+=lab(Y(5),Z(1.2),Y(2.6),Z(-.5),'seed','end');
+  b+=lab(Y(7.4),Z(9.2),Y(6.4),Z(9.5),'partition D','end');
+  b+=lab(Y(9.4),Z(7.5),Y(10.2),Z(7.8),'Pi box S');
+  b+=lab(Y(-.5),Z(.7),Y(-1.2),Z(-.5),'perch J','end');
+  b+=label(Y(-1.4),Z(9.2),'front','font-weight="700"')+label(Y(9.6),Z(9.2),'back →','font-weight="700"');
+  return `<svg viewBox="0 0 ${ox+14.6*s} ${oy+10.6*s}" width="${ox+14.6*s}" height="${oy+10.6*s}" role="img" aria-label="Side section through the hopper: the camera at the front of the tube, behind the window, looking at the perch">${arrowDefs(m)}${b}</svg>`})();
+
+/* service box T: 1.25 px per mm */
+FLAT.boxT=(()=>{let s=1.6;const m='mt';let b='';
+  const face=(ox,oy,w,h,title)=>`<rect x="${ox}" y="${oy}" width="${w*s}" height="${h*s}" rx="6" fill="#f3f3f3" stroke="#111" stroke-width="1.6"/><text x="${ox+w*s/2}" y="${oy+h*s+20}" text-anchor="middle" font-size="13" font-weight="700">${esc(title)}</text>`;
+  const hole=(ox,oy,x,y,d,f='#2a2a2a')=>`<circle cx="${ox+x*s}" cy="${oy+y*s}" r="${d/2*s}" fill="${f}"/>`;
+  let ox=20,oy=30;b+=face(ox,oy,115,55,'bottom (faces down)');
+  for(const[x,d,t,i]of[[20,22,'USB-C',0],[48,12,'BATT',1],[73,12,'POWER',0],[98,12,'SETUP',1]])b+=hole(ox,oy,x,27.5,d)+label(ox+x*s,i?oy+50*s:oy-6,t,'text-anchor="middle" font-size="11.5" font-weight="700"');
+  b+=label(ox,oy+55*s+40,'USB-C hole: fit the socket,')+label(ox,oy+55*s+56,'often 22 mm. Buttons: 12 mm.');
+  s=1.25;ox=236;b+=face(ox,oy,115,90,'base (against G)')+hole(ox,oy,38.5,55,12.5)+hole(ox,oy,76.5,55,12.5)+dimH(ox+38.5*s,ox+76.5*s,oy+90*s-8,'38 mm',m)+dimV(ox+115*s+10,oy+55*s,oy+90*s,'35 mm',m)+label(ox+57.5*s,oy+40*s,'2 × PG7','text-anchor="middle" font-size="12"');
+  // inside, lid off, seen from the back
+  const bx=478,by=20,t=1.6;b+=`<rect x="${bx}" y="${by}" width="${115*t}" height="${90*t}" rx="8" fill="#f3f3f3" stroke="#111" stroke-width="2"/>`;
+  b+=`<rect x="${bx+38*t}" y="${by+14*t}" width="${55*t}" height="${35*t}" rx="3" fill="#2d6fb3" stroke="#111" stroke-width="1.6"/>${[0,1,2,3].map(i=>`<circle cx="${bx+(48+i*8)*t}" cy="${by+22*t}" r="4" fill="#9fd0ff" stroke="#111"/>`).join('')}<rect x="${bx+80*t}" y="${by+36*t}" width="${8*t}" height="${8*t}" fill="#ddd" stroke="#111"/><rect x="${bx+38*t-6}" y="${by+38*t}" width="12" height="9" fill="#ccc" stroke="#111"/>`;
+  b+=`<circle cx="${bx+14*t}" cy="${by+14*t}" r="6" fill="#3cb44b" stroke="#111" stroke-width="1.4"/><circle cx="${bx+26*t}" cy="${by+14*t}" r="6" fill="#f5a623" stroke="#111" stroke-width="1.4"/>`;
+  b+=`<path d="M${bx+20*t} ${by+90*t}C${bx+20*t} ${by+60*t} ${bx+30*t} ${by+44*t} ${bx+38*t-6} ${by+42.5*t}" fill="none" stroke="#111" stroke-width="3"/>`;
+  b+=`<path d="M${bx+48*t} ${by+90*t}V${by+62*t}H${bx+84*t}V${by+44*t}" fill="none" stroke="#c22" stroke-width="1.6"/>`;
+  b+=`<circle cx="${bx+38.5*t}" cy="${by+35*t}" r="7" fill="#ccc" stroke="#111"/><circle cx="${bx+76.5*t}" cy="${by+35*t}" r="7" fill="#ccc" stroke="#111"/>`;
+  for(const x of[20,48,73,98])b+=`<rect x="${bx+x*t-7}" y="${by+90*t-12}" width="14" height="12" fill="#ddd" stroke="#111"/>`;
+  const lab=(x1,y1,x2,y2,s_,anc='start')=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#111"/><text x="${x2+(anc==='end'?-4:4)}" y="${y2+4}" font-size="13" text-anchor="${anc}">${esc(s_)}</text>`;
+  const R=bx+115*t+20;
+  b+=lab(bx+60*t,by+20*t,R,by+10,'charger board, 4 lights','start');
+  b+=lab(bx+26*t,by+14*t,R,by+34,'PWR and ACT lights, facing the lid','start');
+  b+=lab(bx+30*t,by+55*t,R,by+76,'USB-C socket lead','start');
+  b+=lab(bx+84*t,by+48*t,R,by+100,'BATT wires to the board\u2019s button','start');
+  b+=lab(bx+76.5*t+7,by+35*t,R,by+124,'glands into G','start');
+  b+=`<text x="${bx+57.5*t}" y="${by+90*t+22}" text-anchor="middle" font-size="13" font-weight="700">inside, lid off</text>`;
+  return `<svg viewBox="0 0 960 210" width="960" height="210" role="img" aria-label="Service box: holes in the bottom and base, and the layout inside">${arrowDefs(m)}${b}</svg>`})();
+
+/* wiring */
+FLAT.wiring=(()=>{const m='mw';let b='';
+  const box=(x,y,w,h,fill,title,sub,col='#111')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="#111" stroke-width="2"/><text x="${x+12}" y="${y+22}" font-size="14" font-weight="800" fill="${col}">${esc(title)}</text>${sub?`<text x="${x+12}" y="${y+40}" font-size="12" fill="${col}">${esc(sub)}</text>`:''}`;
+  const term=(x,y,t,below)=>`<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="${x}" y="${below?y+22:y-10}" text-anchor="middle" font-size="11" font-weight="700">${t}</text>`;
+  const w=(d,c,wd=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${wd}" stroke-linejoin="round"/>`;
+  const num=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="13" fill="#111"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${n}</text>`;
+  const fuse=(x,y,t)=>`<rect x="${x}" y="${y-9}" width="44" height="18" rx="4" fill="#efc11a" stroke="#111" stroke-width="1.6"/><text x="${x+22}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="800">${t}</text>`;
+  const lever=(x,y)=>`<rect x="${x-11}" y="${y-8}" width="22" height="16" rx="2" fill="#ff8c1a" stroke="#111"/>`;
+  /* panels in parallel: + joins + and − joins − at a lever connector each */
+  b+=box(20,20,150,56,'#2a3550','Panel P (left)','20 W','#fff')+box(190,20,150,56,'#2a3550','Panel P (right)','20 W','#fff');
+  b+=w('M60 76V120H360V164','#d22')+w('M110 76V100H395V164','#111');
+  b+=w('M230 76V95A5 5 0 0 1 230 105V120','#d22')+w('M280 76V100','#111');
+  b+=lever(230,120)+lever(280,100)+`<text x="300" y="90" font-size="11">lever connectors</text>`+num(440,118,3);
+  b+=box(330,170,220,120,'#8bb0ea','','');
+  b+=`<text x="342" y="214" font-size="14" font-weight="800">Victron R</text><text x="342" y="232" font-size="12">75/10 · check the labels on the case</text>`;
+  b+=term(360,170,'PV+',1)+term(395,170,'PV−',1);
+  const vy=290;b+=term(440,vy,'BAT−')+term(475,vy,'BAT+')+term(510,vy,'LD+')+term(540,vy,'LD−');
+  /* battery: − to BAT−, + through the 15 A fuse to BAT+, and + through the 5 A fuse to the USB-C charger */
+  b+=box(20,400,190,90,'#bccdf0','','');
+  b+=`<text x="32" y="446" font-size="14" font-weight="800">Battery Q</text><text x="32" y="464" font-size="12">12 V LiFePO4</text>`;
+  b+=w(`M60 394V330H440V${vy+6}`,'#111')+fuse(230,345,'15 A')+w('M170 394V345H230','#d22')+w(`M274 345H475V${vy+6}`,'#d22')+num(115,366,1);
+  b+=w('M170 372H300','#d22')+fuse(300,372,'5 A')+w('M344 372H625V420H660','#d22')+w('M60 384H10V508H610V436H660','#111');
+  b+=term(60,400,'−')+term(170,400,'+')+`<text x="420" y="364" font-size="11">18/2 cable</text>`;
+  /* load to the Pi box */
+  b+=box(640,40,280,200,'#f3f3f3','Pi box S','');
+  b+=`<rect x="680" y="80" width="200" height="70" rx="4" fill="#6fb36f" stroke="#111" stroke-width="1.6"/><text x="692" y="100" font-size="13" font-weight="800">Witty Pi + Pi</text><text x="692" y="118" font-size="12">40-pin header</text><rect x="840" y="126" width="30" height="16" fill="#fff" stroke="#111"/><text x="834" y="138" text-anchor="end" font-size="11">VIN plug</text>`;
+  b+=w(`M510 ${vy+6}V${vy+36}H610V208H790`,'#d22')+w(`M540 ${vy+6}V${vy+46}H620V212H816`,'#111');
+  b+=lever(801,208)+lever(827,208)+`<text x="814" y="234" text-anchor="middle" font-size="11">lever connectors</text>`;
+  b+=w('M801 200V170H848V142','#d22',2.4)+w('M827 200V176H862V142','#111',2.4)+num(590,vy+36,2)+`<text x="545" y="${vy+66}" font-size="11">18/2 cable</text>`;
+  b+=`<rect x="680" y="176" width="60" height="30" rx="3" fill="#8e6fbf" stroke="#111"/><text x="710" y="195" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">BME280</text>`+w('M710 176V150','#555',2);
+  /* service box */
+  b+=box(640,330,280,190,'#f3f3f3','Service box T','on the back gable');
+  b+=`<rect x="660" y="380" width="120" height="70" rx="4" fill="#2d6fb3" stroke="#111" stroke-width="1.6"/><text x="690" y="400" font-size="12" font-weight="800" fill="#fff">USB-C charger</text>${[0,1,2,3].map(i=>`<circle cx="${712+i*16}" cy="420" r="5" fill="#9fd0ff" stroke="#111"/>`).join('')}<text x="666" y="424" font-size="10" fill="#fff" font-weight="700">B+</text><text x="666" y="440" font-size="10" fill="#fff" font-weight="700">B−</text>`;
+  b+=`<rect x="650" y="470" width="26" height="16" rx="3" fill="#ccc" stroke="#111"/><text x="663" y="500" text-anchor="middle" font-size="10" font-weight="700">USB-C</text>`+w('M663 470V450','#111',2.4)+w('M705 470V450','#555',1.6);
+  for(const[x,c,t]of[[705,'#fff','BATT'],[752,'#3cb44b','PWR'],[788,'#f5a623','ACT'],[838,'#fff','POWER'],[890,'#fff','SETUP']])b+=`<circle cx="${x}" cy="480" r="${c==='#fff'?10:7}" fill="${c}" stroke="#111" stroke-width="1.6"/><text x="${x}" y="505" text-anchor="middle" font-size="10.5" font-weight="700">${t}</text>`;
+  b+=w('M900 330V250H880V240','#666',4)+`<text x="892" y="296" text-anchor="end" font-size="11">5-conductor</text>`;
+  return `<svg viewBox="0 0 960 530" width="960" height="530" role="img" aria-label="Wiring: two panels in parallel to the Victron, battery to the Victron and through a 5 A fuse to the USB-C charger, Victron load to the Pi box, service box to the Pi header">${arrowDefs(m)}${b}</svg>`})();
+
+/* turn on */
+FLAT.turnon=(()=>{let b='';const num=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="15" fill="#111"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${n}</text>`;
+  b+=num(30,30,1)+`<text x="54" y="35" font-size="13">Fuses in. The Witty Pi starts the Pi by itself.</text>`;
+  b+=num(30,80,2)+`<circle cx="70" cy="80" r="10" fill="#3cb44b" stroke="#111" stroke-width="1.6"/><text x="90" y="85" font-size="13">PWR lights within a second.</text>`;
+  b+=num(30,130,3)+`<text x="54" y="135" font-size="13">After about a minute, open perch.local.</text>`;
+  return `<svg viewBox="0 0 380 150" width="380" height="150" role="img" aria-label="Turn-on sequence">${b}</svg>`})();
+document.querySelectorAll('[data-flat]').forEach(el=>{try{el.innerHTML=FLAT[el.dataset.flat]}catch(e){el.textContent='(drawing failed)'}});
+}
+</script>
+</body>
+</html>

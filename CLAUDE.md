@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Perch is a DIY smart bird-feeder camera for a Raspberry Pi (a Birdbuddy Nook clone): motion-triggered clips, stored locally, uploaded to DigitalOcean Spaces, with a FastAPI dashboard. [SCOPE.md](SCOPE.md) has requirements, parts and milestones; [README.md](README.md) has user-facing run instructions and a status table; [ASSEMBLY.md](ASSEMBLY.md) and `docs/assembly/` are hardware build guides. Python ≥ 3.11, package in `src/perch`.
+Perch is a DIY smart bird-feeder camera for a Raspberry Pi (a Birdbuddy Nook clone): motion-triggered clips, stored locally, uploaded to DigitalOcean Spaces, with a FastAPI dashboard. [SCOPE.md](SCOPE.md) has requirements, parts and milestones; [README.md](README.md) has user-facing run instructions and a status table; [ASSEMBLY.md](ASSEMBLY.md) and `docs/assembly/` are hardware build guides. `docs/assembly/perch-assembly.pdf` is printed from `docs/assembly/index.html`: whenever the HTML changes, rebuild the PDF and commit both together. Python ≥ 3.11, package in `src/perch`.
 
 Several pieces (Picamera2 backend, NetworkManager Wi-Fi, ACT light, focus control) are written and tested only against fakes and are **not yet run on hardware**. Don't assume they work on a real Pi.
 
@@ -16,6 +16,7 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'   # setup
 .venv/bin/python -m pytest         # all tests
 .venv/bin/python -m pytest tests/test_capture_logic.py -k name   # single test
 ./deploy/push.sh you@perch.local   # rsync to the Pi and run deploy/install.sh (re-run to update)
+./scripts/build-docs-pdf.sh        # rebuild docs/assembly/perch-assembly.pdf from index.html (needs Chrome/Chromium)
 ```
 
 `.claude/launch.json` defines preview servers: `perch-sim`, `perch-sim-new-device` (starts in Wi-Fi setup mode), and `assembly-docs`. Useful `perch sim` flags: `--bird-interval N` (0 = only on demand), `--video file.mp4`, `--wifi-setup`. There is no linter or formatter config.
