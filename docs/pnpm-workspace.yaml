@@ -1,0 +1,2 @@
+# No package here may run its own install script.
+onlyBuiltDependencies: []

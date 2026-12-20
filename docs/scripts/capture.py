@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
-"""Make the user guide's screenshots from the simulator.
+"""Make the docs site's screenshots from the simulator.
 
-    .venv/bin/python docs/guide/capture.py                 # every screenshot (about 5 minutes)
-    .venv/bin/python docs/guide/capture.py clip camera     # only shots whose names start with these
-    .venv/bin/python docs/guide/capture.py --data-dir var/guide   # keep the data, reuse it next time
-    .venv/bin/python docs/guide/capture.py --check         # every picture is used, every used one exists
+    .venv/bin/python docs/scripts/capture.py                 # every screenshot (about 5 minutes)
+    .venv/bin/python docs/scripts/capture.py clip camera     # only shots whose names start with these
+    .venv/bin/python docs/scripts/capture.py --data-dir var/guide   # keep the data, reuse it next time
+    .venv/bin/python docs/scripts/capture.py --check         # every picture is used, every used one exists
 
 Screenshots are generated, never edited by hand. This starts `perch sim` with a data folder of
 its own, sends birds until there are a few real clips, copies them back over the past week so
 Activity has something to show, then opens the dashboard in a headless Chromium-based browser,
-draws numbered callouts and saves docs/guide/screenshots/<name>.webp at twice the pixel size.
+draws numbered callouts and saves docs/public/screenshots/<name>.webp at twice the pixel size.
+It also takes the cover of the picture instructions (docs/assembly/index.html).
 
 The browser is the first of: $CHROME; Google Chrome, Chromium or Microsoft Edge in
 /Applications; google-chrome, chromium or chromium-browser on the PATH; Playwright's Chrome for
 Testing or chrome-headless-shell; Brave. It's driven over the DevTools protocol on a pipe
 (--remote-debugging-pipe), as Playwright does, so this needs nothing beyond Perch itself.
 
-Parts that only the simulator has (Send a bird, the simulator's notes and controls) are hidden:
-a real Perch never shows them. Readings only a Pi has (uptime, memory, temperature, power, the SD
+Parts that only the simulator has (Send a bird, the simulator's notes and controls) are hidden,
+since a real Perch never shows them, except in the two shots for "Try it on your computer". Readings only a Pi has (uptime, memory, temperature, power, the SD
 card, Wi-Fi signal, the data folder and the Spaces endpoint) are filled in with typical values
 from a Pi Zero 2 W, and clips are marked as recorded by the Pi camera with a synced clock. Re-run
 this whenever the dashboard changes, and commit the new pictures with the change.
@@ -50,13 +51,14 @@ from typing import Any, Callable
 from perch.clips import NewClip, Storage, choose_name, clip_name, insert_clip, name_taken
 from perch.db import DB_FILE, connect
 
-GUIDE = Path(__file__).resolve().parent
-REPO = GUIDE.parent.parent
-SHOTS = GUIDE / "screenshots"
+DOCS = Path(__file__).resolve().parent.parent
+REPO = DOCS.parent
+SHOTS = DOCS / "public" / "screenshots"
 PERCH = Path(sys.executable).parent / "perch"
 
 DESKTOP = (1280, 800)
 PHONE = (390, 844)
+COVER = (900, 1200)  # the picture instructions' cover sheet, about the shape of a printed page
 REAL_CLIPS = 8  # birds sent to the simulator; each visit takes about 20 s
 # Earlier visits, copied from the real clips: days ago, then the times of day (busiest in the morning).
 HISTORY = [
@@ -68,13 +70,14 @@ HISTORY = [
     (6, ["06:52", "08:30", "10:44", "16:10"]),
 ]
 
-# Runs in every page before the dashboard's own scripts: hides what only the simulator shows, and
-# the text cursor.
+# Runs in every page before the dashboard's own scripts: hides what only the simulator shows (unless
+# Page.show_sim turned it on for this tab), and the text cursor.
 PAGE_SETUP = """
 document.addEventListener("DOMContentLoaded", () => {
   const style = document.createElement("style");
-  style.textContent = `
-    .callout-sim, .panel-sim, form[action="/sim/bird"] { display: none !important; }
+  const sim = sessionStorage.getItem("guide-show-sim") ? "" : `
+    .callout-sim, .panel-sim, form[action="/sim/bird"] { display: none !important; }`;
+  style.textContent = sim + `
     *, *::before, *::after { caret-color: transparent !important; }
   `;
   document.head.append(style);
@@ -343,7 +346,13 @@ class Page:
         self.eval(SETTLE)
 
     def goto(self, path: str) -> None:
-        self._navigating(lambda: self.call("Page.navigate", {"url": self.base + path}))
+        """Open a dashboard page, or any address that starts with a scheme."""
+        url = path if "://" in path else self.base + path
+        self._navigating(lambda: self.call("Page.navigate", {"url": url}))
+
+    def show_sim(self, on: bool) -> None:
+        """Show the simulator's own buttons and notes from the next page on (they're hidden by default)."""
+        self.eval(f"sessionStorage.{'setItem' if on else 'removeItem'}('guide-show-sim', '1')")
 
     def submit(self, js: str) -> None:
         """Run `js`, which submits a form or follows a link, and wait for the next page."""
@@ -364,19 +373,22 @@ class Page:
         self.eval(f"scrollTo(0, document.querySelector({json.dumps(sel)}).getBoundingClientRect().top + scrollY - {top})")
         self.eval(SETTLE)
 
-    def annotate(self, marks: list[dict], dim: bool = True) -> None:
-        self.eval(PI_READINGS)
+    def annotate(self, marks: list[dict], dim: bool = True, pi: bool = True) -> None:
+        if pi:
+            self.eval(PI_READINGS)
         self.eval(f"({ANNOTATE})({json.dumps(marks)}, {json.dumps(dim)})")
 
     def clear(self) -> None:
         self.eval('document.getElementById("guide-annotations")?.remove()')
 
-    def save(self, name: str, crop: list[str] | None = None, margin: int = 24) -> None:
-        """Save the viewport, or the area around the elements in `crop`, as screenshots/<name>.webp."""
+    def save(self, name: str, crop: list[str] | None = None, margin: int = 24, pi: bool = True) -> None:
+        """Save the viewport, or the area around the elements in `crop`, as screenshots/<name>.webp.
+        `pi` fills in the readings only a Pi has; leave it off for pages that aren't the dashboard."""
         if self.only and not any(name.startswith(o) for o in self.only):
             self.clear()
             return
-        self.eval(PI_READINGS)
+        if pi:
+            self.eval(PI_READINGS)
         params: dict[str, Any] = {"format": "webp", "quality": 88}
         if crop:
             x, y, w, h = self.eval(f"""(() => {{
@@ -652,6 +664,25 @@ def shots(page: Page, data: Path) -> None:
     page.goto("/wifi")
     page.save("readme-wifi")
 
+    # The simulator, with its own buttons, for "Try it on your computer".
+    page.show_sim(True)
+    page.goto("/")
+    page.annotate([
+        {"sel": "form[action='/sim/bird']", "nth": 0, "pad": 4, "rx": 24, "badge": "left"},
+        {"sel": ".callout-sim", "pad": 3, "badge": "tl"},
+        {"sel": ".card", "nth": 0, "badge": "tl"},
+    ])
+    page.save("sim")
+    page.goto("/wifi")
+    page.scroll_to(".panel-sim", top=96)
+    page.annotate([
+        {"sel": [".panel-sim tr:first-child td:first-child strong", ".panel-sim tr:first-child .badge"], "pad": 10, "badge": "left"},
+        {"sel": ".panel-sim tr form", "nth": 0, "pad": 4, "rx": 22, "badge": "left"},
+        {"sel": ".panel-sim .panel-actions button", "pad": 4, "rx": 26, "badge": "right"},
+    ])
+    page.save("sim-wifi", crop=[".panel-sim"], margin=40)
+    page.show_sim(False)
+
     # Setup mode, as a phone joined to Perch's hotspot sees it.
     page.size(*PHONE, mobile=True)
     page.eval("fetch('/sim/wifi/button', { method: 'POST' })")
@@ -675,6 +706,11 @@ def shots(page: Page, data: Path) -> None:
     page.submit("document.getElementById('join').submit()")
     page.save("setup-switching-phone")
 
+    # The cover of the picture instructions, for the home page and the instructions page.
+    page.size(*COVER)
+    page.goto((REPO / "docs" / "assembly" / "index.html").as_uri())
+    page.save("instructions-cover", crop=["#cover"], margin=0, pi=False)
+
 
 def login(page: Page) -> None:
     page.goto("/login")
@@ -694,9 +730,12 @@ def login(page: Page) -> None:
 def check() -> int:
     """Every screenshot is used by a page, and every one a page uses exists."""
     used: dict[str, list[str]] = {}
-    for md in [REPO / "README.md", *sorted(GUIDE.glob("*.md"))]:
-        for name in re.findall(r"screenshots/([\w.-]+\.webp)", md.read_text()):
-            used.setdefault(name, []).append(md.relative_to(REPO).as_posix())
+    pages = [REPO / "README.md"] + sorted(
+        p for p in [*DOCS.rglob("*.md"), *(DOCS / ".vitepress").rglob("*.vue")] if "node_modules" not in p.parts
+    )
+    for page in pages:
+        for name in re.findall(r"screenshots/([\w.-]+\.webp)", page.read_text()):
+            used.setdefault(name, []).append(page.relative_to(REPO).as_posix())
     have = {p.name for p in SHOTS.glob("*.webp")}
     problems = [f"missing: screenshots/{n} (used in {', '.join(sorted(set(used[n])))})" for n in sorted(set(used) - have)]
     problems += [f"unused: screenshots/{n}" for n in sorted(have - set(used))]

@@ -35,6 +35,16 @@
         "docs/assembly"
       ],
       "port": 8765
+    },
+    {
+      "name": "perch-docs",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--dir",
+        "docs",
+        "dev"
+      ],
+      "port": 5173
     }
   ]
 }

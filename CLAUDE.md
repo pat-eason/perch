@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Perch is a DIY smart bird-feeder camera for a Raspberry Pi (a Birdbuddy Nook clone): motion-triggered clips, stored locally, uploaded to DigitalOcean Spaces, with a FastAPI dashboard. [SCOPE.md](SCOPE.md) has requirements, parts and milestones; [README.md](README.md) has user-facing run instructions and a status table; [ASSEMBLY.md](ASSEMBLY.md) and `docs/assembly/` are hardware build guides. `docs/assembly/perch-assembly.pdf` is printed from `docs/assembly/index.html` and must be committed together with it: the pre-commit hook in `scripts/git-hooks/` does this when it's on (`git config core.hooksPath scripts/git-hooks`); otherwise run `./scripts/build-docs-pdf.sh` and stage the PDF yourself. Python ≥ 3.11, package in `src/perch`.
+Perch is a DIY smart bird-feeder camera for a Raspberry Pi (a Birdbuddy Nook clone): motion-triggered clips, stored locally, uploaded to DigitalOcean Spaces, with a FastAPI dashboard. [SCOPE.md](SCOPE.md) has requirements, parts and milestones; [README.md](README.md) has user-facing run instructions and a status table; [ASSEMBLY.md](ASSEMBLY.md) and `docs/assembly/` are hardware build guides. `docs/` is also the VitePress docs site published to GitHub Pages (https://pat-eason.github.io/perch/) by `.github/workflows/docs.yml`; it includes `SHOPPING.md` and `ASSEMBLY.md` by line range and serves `docs/assembly/` as-is, and [docs/README.md](docs/README.md) is its maintainer guide. `docs/assembly/perch-assembly.pdf` is printed from `docs/assembly/index.html` and must be committed together with it: the pre-commit hook in `scripts/git-hooks/` does this when it's on (`git config core.hooksPath scripts/git-hooks`); otherwise run `./scripts/build-docs-pdf.sh` and stage the PDF yourself. Python ≥ 3.11, package in `src/perch`.
 
 Several pieces (Picamera2 backend, NetworkManager Wi-Fi, ACT light, focus control) are written and tested only against fakes and are **not yet run on hardware**. Don't assume they work on a real Pi.
 
@@ -17,10 +17,12 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'   # setup
 .venv/bin/python -m pytest tests/test_capture_logic.py -k name   # single test
 ./deploy/push.sh you@perch.local   # rsync to the Pi and run deploy/install.sh (re-run to update)
 ./scripts/build-docs-pdf.sh        # rebuild docs/assembly/perch-assembly.pdf from index.html (needs Chrome/Chromium)
+cd docs && pnpm install && pnpm dev   # docs site (VitePress) at http://localhost:5173; `pnpm build && pnpm check` before pushing
+.venv/bin/python docs/scripts/capture.py   # retake the docs' annotated screenshots from a fresh simulator
 git config core.hooksPath scripts/git-hooks   # once per clone: commits that change index.html rebuild and include the PDF
 ```
 
-`.claude/launch.json` defines preview servers: `perch-sim`, `perch-sim-new-device` (starts in Wi-Fi setup mode), and `assembly-docs`. Useful `perch sim` flags: `--bird-interval N` (0 = only on demand), `--video file.mp4`, `--wifi-setup`. There is no linter or formatter config.
+`.claude/launch.json` defines preview servers: `perch-sim`, `perch-sim-new-device` (starts in Wi-Fi setup mode), `assembly-docs`, and `perch-docs` (the docs site). Useful `perch sim` flags: `--bird-interval N` (0 = only on demand), `--video file.mp4`, `--wifi-setup`. There is no linter or formatter config.
 
 CLI commands (`perch capture|uploader|web|settings|set|reset-password`) all take `--data-dir`, defaulting to `$PERCH_DATA_DIR` or `/var/lib/perch`; `sim` defaults to `./var/sim`. Use `--data-dir var/sim` to inspect the simulator's data.
 

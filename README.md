@@ -5,16 +5,16 @@ A DIY smart bird-feeder camera for Raspberry Pi, in the spirit of the Birdbuddy 
 The plan, parts list and milestones are in [SCOPE.md](SCOPE.md), and what to buy is in [SHOPPING.md](SHOPPING.md). To build the hardware, follow the [picture instructions](docs/assembly/perch-assembly.pdf) (PDF; source: [docs/assembly/index.html](docs/assembly/index.html)) for the woodwork and fitting, and [ASSEMBLY.md](ASSEMBLY.md) for the bench tests and settings.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/guide/screenshots/readme-clips-dark.webp">
-  <img src="docs/guide/screenshots/readme-clips-light.webp" alt="The Perch dashboard: today's bird visits as a grid of clips">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/readme-clips-dark.webp">
+  <img src="docs/public/screenshots/readme-clips-light.webp" alt="The Perch dashboard: today's bird visits as a grid of clips">
 </picture>
 
 | | |
 |---|---|
-| ![A clip, with its details](docs/guide/screenshots/readme-clip.webp)<br>**A clip**: watch it, download it, or step to the next | ![The Activity page](docs/guide/screenshots/readme-activity.webp)<br>**Activity**: visits per day and by time of day |
-| ![The Camera page](docs/guide/screenshots/readme-camera.webp)<br>**Camera**: live view, focus and the motion area | ![The Wi-Fi page](docs/guide/screenshots/readme-wifi.webp)<br>**Wi-Fi**: join a network, or set Perch up from a phone |
+| ![A clip, with its details](docs/public/screenshots/readme-clip.webp)<br>**A clip**: watch it, download it, or step to the next | ![The Activity page](docs/public/screenshots/readme-activity.webp)<br>**Activity**: visits per day and by time of day |
+| ![The Camera page](docs/public/screenshots/readme-camera.webp)<br>**Camera**: live view, focus and the motion area | ![The Wi-Fi page](docs/public/screenshots/readme-wifi.webp)<br>**Wi-Fi**: join a network, or set Perch up from a phone |
 
-📖 **[Read the user guide](docs/guide/README.md)**: every page of the dashboard, with annotated screenshots.
+📖 **[Read the docs](https://pat-eason.github.io/perch/)**: how Perch works, every page of the dashboard with annotated screenshots, the shopping list, and the printable building instructions.
 
 ## Status
 
@@ -99,6 +99,16 @@ git config core.hooksPath scripts/git-hooks
 ```
 
 From then on, any commit that changes `index.html` rebuilds the PDF from the staged copy and commits it too. If no browser is found, the commit stops and says why; `git commit --no-verify` skips the hook.
+
+## Editing the docs site
+
+The docs at [pat-eason.github.io/perch](https://pat-eason.github.io/perch/) are a [VitePress](https://vitepress.dev) site in `docs/`. It is published by `.github/workflows/docs.yml` on every push to `main` that changes it. You need Node 22 or newer and pnpm:
+
+```bash
+cd docs && pnpm install && pnpm dev      # http://localhost:5173
+```
+
+[docs/README.md](docs/README.md) explains how the site is put together, how to retake the screenshots, and how to check it before pushing.
 
 ## Commands
 
@@ -194,6 +204,7 @@ src/perch/
   db.py        SQLite schema and migrations
 tests/         unit tests, a fake Picamera2, and the end-to-end test
 deploy/        systemd units, the polkit rule and captive-portal DNS setting
+docs/          the docs site (VitePress): guide, build pages, reference, screenshots
 docs/assembly/ picture instructions: index.html and the PDF printed from it
 scripts/       build-docs-pdf.sh and the git hooks that keep the PDF in step
 ```

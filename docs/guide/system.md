@@ -1,10 +1,14 @@
+---
+description: "The System page: storage, uploads, the Pi's health and every setting, and how Perch looks after the SD card."
+---
+
 # System
 
 How Perch itself is doing: storage, uploads, the Pi, and every setting.
 
-[← Back to the guide](README.md)
+![The System page with three numbered parts](/screenshots/system.webp)
 
-![The System page with three numbered parts](screenshots/system.webp)
+<div class="callouts">
 
 1. **At a glance**: clips on Perch, clips waiting to upload, free space on the SD card, and the Pi's temperature. Waiting clips normally go within seconds; a pile-up means Perch is offline or can't reach Spaces.
 2. **Storage and uploads**:
@@ -20,13 +24,15 @@ How Perch itself is doing: storage, uploads, the Pi, and every setting.
    - **Power**: **OK**, or what the Pi reported since it started: **Undervoltage**, a capped or throttled CPU, or the soft temperature limit. Undervoltage usually means a weak battery or a thin cable; the temperature limit, a feeder in full sun.
    - **Wi-Fi**: the network and its signal. Around -50 dBm is strong; below -75 dBm is weak.
    - **Clock**: whether the Pi's clock has been set from the internet. Clip times depend on it.
-   - **Time zone**: set when you join Wi-Fi from the [Wi-Fi](wifi.md#joining-a-network) page.
+   - **Time zone**: set when you join Wi-Fi from the [Wi-Fi](/guide/wifi#joining-a-network) page.
+
+</div>
 
 ## Settings
 
 Below these is every setting, in groups: identity and time, camera, motion detection, clips, storage, Spaces, and Wi-Fi setup and hardware. Secrets such as the Spaces secret key are hidden.
 
-Focus and motion are easier on the [Camera](camera.md) page. Everything else is changed on the Pi:
+Focus and motion are easier on the [Camera](/guide/camera) page. Everything else is changed on the Pi:
 
 ```bash
 sudo -u perch /opt/perch/.venv/bin/perch set post_roll_s 4

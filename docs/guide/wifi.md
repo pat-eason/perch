@@ -1,12 +1,16 @@
+---
+description: The Wi-Fi page, setup mode from a phone when Perch is offline, and what the ACT status light means.
+---
+
 # Wi-Fi
 
 Perch needs Wi-Fi to upload clips and to show you the dashboard. When it can't reach a network, it keeps recording and starts its own hotspot, so you can give it a new one from your phone.
 
-[← Back to the guide](README.md)
-
 ## The Wi-Fi page
 
-![The Wi-Fi page with seven numbered parts](screenshots/wifi.webp)
+![The Wi-Fi page with seven numbered parts](/screenshots/wifi.webp)
+
+<div class="callouts">
 
 1. **Status**:
    - **Online**: the network Perch is on, its address and the dashboard's, and the signal. Under 35% is marked **Weak**: move the router or Perch, or add a Wi-Fi extender.
@@ -15,6 +19,8 @@ Perch needs Wi-Fi to upload clips and to show you the dashboard. When it can't r
    - **Let's get Perch online**: setup mode. See [Setup mode from a phone](#setup-mode-from-a-phone).
 2. **Start setup mode**: turns the hotspot on now, for example to move Perch to a new router. It asks first, because this page stops working when Perch leaves the network.
 3. **Scan again** looks for networks again. The time of the last scan is above the list.
+
+</div>
 
 ### Joining a network
 
@@ -27,11 +33,15 @@ Perch needs Wi-Fi to upload clips and to show you the dashboard. When it can't r
 
 Further down the page:
 
-![Three panels: saved networks, the setup hotspot, and recent changes](screenshots/wifi-more.webp)
+![Three panels: saved networks, the setup hotspot, and recent changes](/screenshots/wifi-more.webp)
+
+<div class="callouts">
 
 1. **Saved networks**: networks Perch has joined. It tries these again when it's offline. **Forget** removes one: Perch won't join it again until you enter its password.
 2. **Setup hotspot**: its name and password, which you need to join it from your phone. The name ends with four letters and numbers from this Pi's Wi-Fi hardware, so two Perches nearby have different names.
 3. **Recent changes**: what Perch's Wi-Fi has done lately (joined, dropped out, started the hotspot), newest first. Problems are marked.
+
+</div>
 
 ## Setup mode from a phone
 
@@ -46,21 +56,29 @@ The amber ACT light on the feeder blinks fast while it's in setup mode. Perch ke
 2. The setup page opens by itself, as it does for hotel Wi-Fi. If it doesn't, open **http://10.42.0.1/wifi**.
 3. Log in with your Perch username and password.
 
-<img src="screenshots/setup-phone.webp" width="320" alt="The Wi-Fi page in setup mode on a phone, with three numbered parts">
+![The Wi-Fi page in setup mode on a phone, with three numbered parts](/screenshots/setup-phone.webp)
+
+<div class="callouts">
 
 1. **Let's get Perch online**: you're in setup mode.
 2. **What to do**, in three steps.
 3. **About this hotspot**: its name, why it started, and when it closes. If no one uses it for 15 minutes, it turns off and Perch tries its saved networks again. **Leave setup mode** does that now.
 
+</div>
+
 Then scroll down to the network list:
 
-<img src="screenshots/setup-join-phone.webp" width="320" alt="Choosing a network and entering its password on a phone">
+![Choosing a network and entering its password on a phone](/screenshots/setup-join-phone.webp)
+
+<div class="callouts">
 
 1. **Pick your home network.** The list was made just before the hotspot started: the Pi's radio may not be able to look for networks again while its hotspot is on.
 2. **Enter its password.**
 3. **Join.**
 
-<img src="screenshots/setup-switching-phone.webp" width="320" alt="The Joining page on a phone, with the next two steps">
+</div>
+
+![The Joining page on a phone, with the next two steps](/screenshots/setup-switching-phone.webp)
 
 Perch leaves the hotspot to join your network, so your phone drops off it. Switch your phone back to your home Wi-Fi and open **http://perch.local**.
 
