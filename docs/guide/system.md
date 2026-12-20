@@ -39,7 +39,7 @@ sudo -u perch /opt/perch/.venv/bin/perch set post_roll_s 4
 sudo -u perch /opt/perch/.venv/bin/perch settings     # list them all
 ```
 
-Changes apply within a few seconds, between clips, with no restart. The exceptions are video size, frame rate, bitrate and pre-roll: after changing those, restart the camera service with `sudo systemctl restart perch-capture`.
+Changes apply within a few seconds, between clips, with no restart. A few are read only when a service starts, and `perch set` says so when you change one: the video size, frame rate, bitrate, pre-roll, and the motion check's size and speed need `sudo systemctl restart perch-capture`; the setup button and ACT light pins need `sudo systemctl restart perch-web`. [Settings](/reference/settings) marks each one.
 
 ## Space on the SD card
 

@@ -25,6 +25,21 @@ log = logging.getLogger(__name__)
 DEFAULT_DATA_DIR = Path("/var/lib/perch")
 SECRET_FIELDS = frozenset({"spaces_secret", "hotspot_password"})
 
+# Every other setting applies without a restart: perch-capture checks for changes every few
+# seconds and applies them between clips, the uploader reloads them on each pass, and perch-web
+# and its Wi-Fi watchdog read them as they go. These are read only when a service starts.
+CAPTURE_RESTART_FIELDS = (
+    "video_width",
+    "video_height",
+    "framerate",
+    "bitrate",
+    "motion_width",
+    "motion_height",
+    "motion_fps",
+    "pre_roll_s",
+)
+WEB_RESTART_FIELDS = ("setup_button_gpio", "status_led_gpio")
+
 
 def default_data_dir() -> Path:
     return Path(os.environ.get("PERCH_DATA_DIR") or DEFAULT_DATA_DIR)
@@ -40,7 +55,7 @@ class Settings:
     device_id: str = field(default_factory=_hostname)
     timezone: str = ""  # IANA name such as "America/Chicago"; empty means the system's time zone
 
-    # Camera, Raspberry Pi backend (changes need a capture restart)
+    # Camera, Raspberry Pi backend (all but the focus need a capture restart)
     video_width: int = 1920
     video_height: int = 1080
     framerate: int = 30

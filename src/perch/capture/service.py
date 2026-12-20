@@ -34,7 +34,7 @@ from ..clips import (
     reconcile,
 )
 from ..db import connect
-from ..settings import Settings, load_settings
+from ..settings import CAPTURE_RESTART_FIELDS, Settings, load_settings
 from ..status_light import CAPTURE_STATUS_FILE, STATUS_EVERY_S, write_capture_status
 from .camera import Camera
 from .motion import MotionDetector
@@ -92,16 +92,7 @@ class CaptureService:
 
     # Settings changed from the dashboard (focus, motion area, sensitivity) apply without a
     # restart. They wait for the current clip to finish, so a clip isn't refocused halfway.
-    RESTART_FIELDS = (
-        "video_width",
-        "video_height",
-        "framerate",
-        "bitrate",
-        "motion_width",
-        "motion_height",
-        "motion_fps",
-        "pre_roll_s",
-    )
+    RESTART_FIELDS = CAPTURE_RESTART_FIELDS
 
     def _check_settings(self, conn, now: float) -> None:
         if now - self._settings_checked >= SETTINGS_CHECK_S:

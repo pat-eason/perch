@@ -283,7 +283,7 @@ The dashboard is served over HTTP on the home network at `http://perch.local`, u
 **Camera page:**
 
 - **Who owns the camera:** perch-capture owns it, so the dashboard can't take pictures itself. While the Camera page is open, the dashboard keeps touching a request file in the data folder. Capture then writes `preview.jpg` about once a second, and stops 15 s after the page closes, to spare the SD card.
-- **Live settings:** The capture service checks the `config` table every 2 s. Changes apply between clips, so a clip is never refocused halfway: a new motion detector and clip timing, and the new focus through `LensPosition`. Motion is ignored for 1.5 s while the lens moves. Video size, frame rate, bitrate and pre-roll still need a restart of perch-capture.
+- **Live settings:** The capture service checks the `config` table every 2 s. Changes apply between clips, so a clip is never refocused halfway: a new motion detector and clip timing, and the new focus through `LensPosition`. Motion is ignored for 1.5 s while the lens moves. Video size, frame rate, bitrate, pre-roll and the motion check's size and frame rate still need a restart of perch-capture, and the setup button and ACT light pins a restart of perch-web.
 - **Focus:** A slider from 0 to 12 dioptres, saved as you drag. The page shows it as a distance (100 ÷ dioptres, in cm), with an Autofocus switch.
 - **Motion area:** Drag a box on the live view. It's saved as fractions of the frame, so it works at any preview size.
 

@@ -12,7 +12,16 @@ from pathlib import Path
 
 from .clips import Storage
 from .db import connect, db_path
-from .settings import SECRET_FIELDS, default_data_dir, load_settings, parse_cli_value, save_settings, setting_names
+from .settings import (
+    CAPTURE_RESTART_FIELDS,
+    SECRET_FIELDS,
+    WEB_RESTART_FIELDS,
+    default_data_dir,
+    load_settings,
+    parse_cli_value,
+    save_settings,
+    setting_names,
+)
 
 SIM_DATA_DIR = Path("var/sim")
 
@@ -41,6 +50,14 @@ def _data_dir(args: argparse.Namespace) -> Path:
     except PermissionError:
         sys.exit(f"Can't write to {path}. Pass --data-dir (e.g. --data-dir ./var/dev) or set PERCH_DATA_DIR.")
     return path
+
+
+def _when_it_applies(name: str) -> str:
+    """What `perch set` says after changing a setting: whether a service must be restarted."""
+    for service, names in (("perch-capture", CAPTURE_RESTART_FIELDS), ("perch-web", WEB_RESTART_FIELDS)):
+        if name in names:
+            return f"Restart {service} for it to take effect (sudo systemctl restart {service} on the Pi)."
+    return "No restart needed: Perch picks it up within a few seconds (the camera waits for a clip in progress to finish)."
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -180,7 +197,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(exc, file=sys.stderr)
                 return 2
             shown = "********" if args.name in SECRET_FIELDS else repr(value)
-            print(f"Set {args.name} = {shown}. Restart capture for camera and motion changes to take effect.")
+            print(f"Set {args.name} = {shown}. {_when_it_applies(args.name)}")
             return 0
         if args.command == "reset-password":
             from .web.auth import DEFAULT_PASSWORD, DEFAULT_USERNAME, reset_to_default

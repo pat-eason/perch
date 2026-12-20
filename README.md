@@ -122,7 +122,7 @@ cd docs && pnpm install && pnpm dev      # http://localhost:5173
 | `perch set NAME VALUE` | Change a setting, e.g. `perch set post_roll_s 4` or `perch set timezone America/Chicago`. Focus and the motion area are easier on the dashboard's Camera page. |
 | `perch reset-password` | Restore the default dashboard login |
 
-The capture service picks up changed settings within a few seconds, between clips, with no restart. Video size, frame rate, bitrate and pre-roll are the exception: restart `perch-capture` after changing those.
+The capture service picks up changed settings within a few seconds, between clips, with no restart. The exceptions are video size, frame rate, bitrate, pre-roll and the motion check's size and speed, which need `perch-capture` restarted, and the setup button and ACT light pins, which need `perch-web` restarted. `perch set` says when a restart is needed.
 
 All commands take `--data-dir`. The default is `$PERCH_DATA_DIR`, or `/var/lib/perch` if that isn't set. To use the commands against the simulator's data, add `--data-dir var/sim`.
 

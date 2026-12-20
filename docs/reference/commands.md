@@ -56,7 +56,8 @@ On the Pi, three systemd services run Perch: `perch-capture`, `perch-uploader` a
 
 ```bash
 systemctl status perch-capture perch-uploader perch-web   # are they running?
-sudo systemctl restart perch-capture                       # after changing video size, frame rate, bitrate or pre-roll
+sudo systemctl restart perch-capture                       # when `perch set` says to: video, motion check or pre-roll
+sudo systemctl restart perch-web                           # when `perch set` says to: the setup button or ACT light pin
 journalctl -u perch-capture -f                             # follow the camera service's log
 journalctl -u perch-web -n 50                              # the dashboard's last 50 lines
 ```
