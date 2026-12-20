@@ -296,6 +296,26 @@ Changes from the steps above:
 - **Step 3:** The location is left for the power milestone. A phone's location can only be read over HTTPS, so it will be typed in.
 - **Step 4:** The phone loses its connection as soon as Perch leaves the hotspot. So the page shows the new address and what to do *before* Perch switches. If the join fails, the hotspot comes back with the reason.
 
+### Status light
+
+Two lights and two buttons, so the feeder can be checked at a glance from the ground.
+
+- **PWR (green):** wired straight to the Pi's 3.3 V pin, so it's on whenever the Pi has power.
+- **ACT (amber):** driven by Perch on GPIO 22 (`status_led_gpio`):
+
+  | ACT light | Meaning |
+  |---|---|
+  | On, steady | Recording a clip |
+  | One short blink every 2 s | Watching the feeder, Wi-Fi connected |
+  | Two short blinks every 2 s | Watching the feeder, but no Wi-Fi |
+  | Fast blinking | Wi-Fi setup mode |
+  | Off, with PWR on | The camera service isn't running |
+
+- **POWER:** wired to the Witty Pi's switch line (GPIO 4). A tap turns the Pi on, or shuts it down cleanly.
+- **SETUP:** GPIO 27 (`setup_button_gpio`). Hold it for 5 s to start Wi-Fi setup mode.
+
+The capture service writes a small status file, and perch-web, which owns the Wi-Fi watchdog, drives the light from it (`perch.status_light`).
+
 ### Power manager
 
 - **Daily schedule:** Each morning, `perch-power` calculates sunrise and sunset for the configured location and sets the Witty Pi's next shutdown and wake times.
@@ -373,3 +393,4 @@ Decided:
 - 2026-12-19: The feeder board is a Pi Zero 2 WH (to buy). The Pi 3B is the development board until it arrives.
 - 2026-12-19: Solar and battery power. The install spot is more than 3 m from an outlet.
 - 2026-12-19: The climate is mild and sunny (US South), so the kit is a 50 W panel and a 12 Ah LiFePO4 battery. Summer heat, not cold, is the main risk.
+- 2026-12-19: PWR and ACT lights and POWER and SETUP buttons, in a small box under the floor.

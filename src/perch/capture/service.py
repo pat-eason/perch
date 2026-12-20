@@ -35,6 +35,7 @@ from ..clips import (
 )
 from ..db import connect
 from ..settings import Settings, load_settings
+from ..status_light import CAPTURE_STATUS_FILE, STATUS_EVERY_S, write_capture_status
 from .camera import Camera
 from .motion import MotionDetector
 from .recorder import ClipRecorder
@@ -78,6 +79,8 @@ class CaptureService:
         self._peak_score = 0.0
         self._snapshot: np.ndarray | None = None
         self._snapshot_due: float | None = None
+        self.status_file = storage.root / CAPTURE_STATUS_FILE
+        self._status_sent: tuple[bool, float] | None = None
         self.preview_file = storage.root / PREVIEW_FILE
         self._preview_checked = 0.0
         self._preview_on = False
@@ -141,6 +144,17 @@ class CaptureService:
         except OSError as exc:
             log.warning("Couldn't write the preview: %s", exc)
 
+    def _report_status(self, now: float) -> None:
+        """Tell perch-web's status light what we're doing: on a change, and every few seconds."""
+        sent = self._status_sent
+        if sent is not None and sent[0] == self.recording and now - sent[1] < STATUS_EVERY_S:
+            return
+        try:
+            write_capture_status(self.status_file, recording=self.recording, now=now)
+        except OSError as exc:
+            log.warning("Couldn't write the status file: %s", exc)
+        self._status_sent = (self.recording, now)
+
     @property
     def recording(self) -> bool:
         return self._incoming is not None
@@ -171,6 +185,7 @@ class CaptureService:
                     if self._snapshot_due is not None and now >= self._snapshot_due:
                         self._snapshot = self.camera.snapshot()
                         self._snapshot_due = None
+                self._report_status(now)
                 self._check_settings(conn, now)
                 self._write_preview(now)
         finally:
@@ -179,6 +194,7 @@ class CaptureService:
                     decision = self.recorder.finish()
                     self._finish(conn, keep=decision.keep, ended=time.time())
             finally:
+                self.status_file.unlink(missing_ok=True)  # the light goes off at once
                 self.preview_file.unlink(missing_ok=True)  # an old picture isn't a live view
                 self.camera.close()
                 conn.close()

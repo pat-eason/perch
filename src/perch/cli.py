@@ -150,6 +150,14 @@ def main(argv: list[str] | None = None) -> int:
             button = watch_setup_button(  # noqa: F841 - kept alive for the button's callbacks
                 network.settings.setup_button_gpio, lambda: network.request_setup("Setup button held for 5 s")
             )
+            from .status_light import CAPTURE_STATUS_FILE, start_status_light
+
+            start_status_light(
+                network.settings.status_led_gpio,
+                data_dir / CAPTURE_STATUS_FILE,
+                lambda: network.status().mode,
+                network.stop,
+            )
         try:
             uvicorn.run(create_app(data_dir, network=network), host=args.host, port=args.port, log_level="warning")
         finally:

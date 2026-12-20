@@ -80,6 +80,7 @@ class Settings:
     setup_timeout_s: float = 900.0  # an idle setup hotspot closes after this, and Perch retries Wi-Fi
     hotspot_password: str = "perchsetup"  # WPA2 password for the Perch-Setup-XXXX hotspot
     setup_button_gpio: int | None = 27  # BCM pin of the setup button (hold 5 s); None if there's no button
+    status_led_gpio: int | None = 22  # BCM pin of the ACT status light (see perch.status_light); None if there's none
 
     def tz(self) -> tzinfo | None:
         return ZoneInfo(self.timezone) if self.timezone else None

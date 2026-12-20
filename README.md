@@ -14,6 +14,7 @@ The plan, parts list and milestones are in [SCOPE.md](SCOPE.md).
 | Wi-Fi: watchdog, setup hotspot, captive portal, Wi-Fi page | Built, tested with simulated Wi-Fi |
 | Raspberry Pi camera backend (Picamera2) | Written and tested against a fake Picamera2; **not yet run on hardware** |
 | NetworkManager Wi-Fi backend and setup button | Written and tested against a fake `nmcli`; **not yet run on hardware** |
+| ACT status light | Written and tested with a fake LED; **not yet run on hardware** |
 | Camera page: live view, focus, motion area; settings apply without a restart | Built, tested in the simulator; focus control **not yet run on hardware** |
 | Species ID, power manager, the rest of the settings page | Not started |
 
@@ -115,6 +116,8 @@ The **Wi-Fi** tab in the dashboard shows the current state and the saved network
 
 Settings: `setup_after_s` (90), `setup_timeout_s` (900), `hotspot_password`, and `setup_button_gpio` (27, which is physical pin 13; wire the button from that pin to ground; `null` turns the button off).
 
+The amber ACT light, on `status_led_gpio` (22, physical pin 15, through a 330 Ω resistor), shows what Perch is doing: steady while recording, one blink every 2 s when all is well, two blinks with no Wi-Fi, fast blinking in setup mode, and off if the camera service isn't running. See [Status light](SCOPE.md#status-light).
+
 ## How clips are stored
 
 Each clip gets a folder named `YYYYMMDD_HHMMSS-HHMMSS`: the start date and time, then the end time.
@@ -159,6 +162,7 @@ src/perch/
   uploader.py  uploads and retention
   spaces.py    S3 client for Spaces
   sim.py       `perch sim` and the local S3 stand-in
+  status_light.py  the ACT light's patterns, driven by perch-web
   settings.py  defaults plus overrides stored in the database
   db.py        SQLite schema and migrations
 tests/         unit tests, a fake Picamera2, and the end-to-end test
