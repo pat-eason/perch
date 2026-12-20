@@ -1,5 +1,6 @@
 ---
 description: The Wi-Fi page, setup mode from a phone when Perch is offline, and what the ACT status light means.
+card: /screenshots/readme-wifi.webp
 ---
 
 # Wi-Fi

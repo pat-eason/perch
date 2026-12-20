@@ -88,19 +88,49 @@ export default defineConfig({
   sitemap: site ? { hostname: site } : undefined,
   head: [
     ["link", { rel: "icon", type: "image/png", sizes: "64x64", href: `${base}favicon.png` }],
+    // Home screens and Apple's link previews (the picture's corners are filled: iOS rounds them).
+    ["link", { rel: "apple-touch-icon", sizes: "180x180", href: `${base}apple-touch-icon.png` }],
     ["meta", { name: "theme-color", content: "#13704d" }],
   ],
+  // What a link preview shows (Open Graph, which X and most apps read too): a title that makes sense
+  // on its own, the page's description, and its share card, drawn by scripts/cards.mjs after the build.
   transformPageData(page) {
     const path = page.relativePath.replace(/(^|\/)index\.md$/, "$1").replace(/\.md$/, "");
+    const home = page.relativePath === "index.md";
+    const lost = page.isNotFound || page.relativePath === "404.md";
+    const heading: string = page.frontmatter["title"] ?? page.title ?? title;
+    const shareTitle = home || lost ? `${title}: a DIY bird-feeder camera for Raspberry Pi` : `${heading} | ${title}`;
+    const shareText = (!lost && page.description) || description;
     const head: HeadConfig[] = [
       ["meta", { property: "og:type", content: "website" }],
       ["meta", { property: "og:site_name", content: title }],
-      ["meta", { property: "og:title", content: page.frontmatter["title"] ?? page.title ?? title }],
-      ["meta", { property: "og:description", content: page.description || description }],
+      ["meta", { property: "og:title", content: shareTitle }],
+      ["meta", { property: "og:description", content: shareText }],
+      ["meta", { name: "twitter:card", content: "summary_large_image" }],
     ];
     if (site) {
       const url = new URL(path, site).href;
       head.push(["link", { rel: "canonical", href: url }], ["meta", { property: "og:url", content: url }]);
+      const card = new URL(`cards/${home || lost ? "index" : page.relativePath.replace(/\.md$/, "")}.jpg`, site).href;
+      const picture: string | undefined = page.frontmatter["card"];
+      const alt =
+        home || lost
+          ? "Perch, a DIY bird-feeder camera for Raspberry Pi: its cardinal logo beside the dashboard's grid of today's bird visits"
+          : `${heading}, from Perch's docs, beside ${
+              !picture
+                ? "Perch's cardinal logo"
+                : picture.includes("instructions-cover")
+                  ? "the cover of the picture instructions"
+                  : "a screenshot of Perch's dashboard"
+            }`;
+      head.push(
+        ["meta", { property: "og:image", content: card }],
+        ["meta", { property: "og:image:type", content: "image/jpeg" }],
+        ["meta", { property: "og:image:width", content: "1200" }],
+        ["meta", { property: "og:image:height", content: "630" }],
+        ["meta", { property: "og:image:alt", content: alt }],
+        ["meta", { name: "twitter:image:alt", content: alt }],
+      );
     }
     page.frontmatter["head"] = [...(page.frontmatter["head"] ?? []), ...head];
   },

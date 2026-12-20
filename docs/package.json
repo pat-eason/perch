@@ -11,7 +11,8 @@
     "dev": "vitepress dev . --port 5173",
     "build": "vitepress build .",
     "preview": "vitepress preview . --port 5173",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "cards": "node scripts/cards.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",

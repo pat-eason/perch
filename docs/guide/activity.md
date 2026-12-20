@@ -1,5 +1,6 @@
 ---
 description: "The Activity page: visits per day, the busiest hours and which species came, over 7 to 90 days."
+card: /screenshots/readme-activity.webp
 ---
 
 # Activity

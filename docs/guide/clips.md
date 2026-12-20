@@ -1,5 +1,6 @@
 ---
 description: "The clip list and a single clip: watching, downloading and deleting clips, and what the upload badges mean."
+card: /screenshots/readme-clip.webp
 ---
 
 # Clips

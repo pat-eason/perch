@@ -1,6 +1,7 @@
 ---
 title: Picture instructions
 description: Printable, step-by-step drawings for building the Perch feeder house and fitting its electronics, as a web page or a PDF.
+card: /screenshots/instructions-cover.webp
 ---
 
 # Picture instructions

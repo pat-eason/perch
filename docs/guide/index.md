@@ -1,5 +1,6 @@
 ---
 description: What Perch is, how its pieces fit together, the words these docs use, and where to start.
+card: /screenshots/readme-clips-light.webp
 ---
 
 # What Perch is

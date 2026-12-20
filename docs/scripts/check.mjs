@@ -1,6 +1,7 @@
-// Checks the built site: run `pnpm build` first.
-//   links and pictures exist, every page has a description, no screenshot is unused, nothing leaks a
-//   local path, and no page throws, scrolls sideways or fails axe, on a desktop and a phone, light and dark.
+// Checks the built site: run `pnpm build` first (and `pnpm cards`, when PERCH_DOCS_URL is set).
+//   links and pictures exist, every page has a description and share tags (with its share card, when
+//   the site has an address), no screenshot is unused, nothing leaks a local path, and no page throws,
+//   scrolls sideways or fails axe, on a desktop and a phone, light and dark.
 // The browser is $CHROME, or the installed Google Chrome.
 import { createServer } from "node:http";
 import { readFile, readdir, stat } from "node:fs/promises";
@@ -47,6 +48,18 @@ for (const page of pages) {
     }
   }
   if (page !== "404.html" && !/<meta name="description" content="[^"]{40,}/.test(html)) problems.push(`${page}: needs a description`);
+  const meta = (key) => html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`))?.[1];
+  // VitePress builds the 404 page without transformPageData, and nobody shares one.
+  for (const key of ["og:title", "og:description", "twitter:card"]) if (page !== "404.html" && !meta(key)) problems.push(`${page}: needs ${key}`);
+  if (process.env.PERCH_DOCS_URL && page !== "404.html") {
+    const card = meta("og:image");
+    if (!card) problems.push(`${page}: needs og:image`);
+    else if (!card.startsWith(new URL(base, process.env.PERCH_DOCS_URL).href)) problems.push(`${page}: og:image ${card} isn't on this site`);
+    else if (!(await exists(join(dist, decodeURIComponent(new URL(card).pathname.slice(base.length)))))) {
+      problems.push(`${page}: its share card ${card} isn't there (run pnpm cards)`);
+    }
+    if (!meta("og:image:alt")) problems.push(`${page}: needs og:image:alt`);
+  }
 }
 // Screenshots used only by the landing page are in its script, not its HTML.
 const scripts = await Promise.all(files.filter((f) => f.endsWith(".js")).map((f) => readFile(join(dist, f), "utf8")));

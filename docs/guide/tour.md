@@ -1,5 +1,6 @@
 ---
 description: Open the Perch dashboard, log in, and find your way around it on a phone or a computer.
+card: /screenshots/readme-clips-light.webp
 ---
 
 # Logging in and a tour

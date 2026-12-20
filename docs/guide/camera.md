@@ -1,5 +1,6 @@
 ---
 description: "The Camera page: the live view, setting the focus on the perch, and drawing the motion area."
+card: /screenshots/readme-camera.webp
 ---
 
 # Camera

@@ -1,6 +1,7 @@
 ---
 title: Build your own
 description: What building a Perch feeder involves, what it costs, and the order to do it in, from the shopping list to the first week outdoors.
+card: /screenshots/instructions-cover.webp
 ---
 
 # Build your own

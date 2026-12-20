@@ -8,6 +8,7 @@ pnpm install           # once
 pnpm dev               # http://localhost:5173, reloads as you edit
 pnpm build             # the static site, in .vitepress/dist
 pnpm preview           # serve the build
+CHROME=/path/to/chrome pnpm cards   # draw the share cards into the build (see below)
 CHROME=/path/to/chrome pnpm check   # check the build (see below)
 ```
 
@@ -54,12 +55,17 @@ Re-run it whenever the dashboard changes, and commit the new pictures with the c
 
 - Screenshots are shown no wider than their real size, so phone shots stay phone-sized. Put pictures to compare inside `<div class="side-by-side">`. An italic line straight after a picture is its caption.
 - Name controls exactly as the dashboard labels them, and use `<kbd>` for keys.
-- Every page needs a `description` in its front matter: the check fails without one.
+- Every page needs a `description` in its front matter: the check fails without one. It's also what a link preview shows under the page's title.
+- `card:` in the front matter names the screenshot on the page's share card. Pick a clean one (the `readme-*` shots have no callouts); without one, the card shows the icon.
 - Be honest about what hasn't run on a Pi yet.
+
+## Share cards
+
+When someone shares a link, the preview shows the page's share card: a 1200 × 630 picture with the page's title, section and description in the site's fonts and colours, beside its `card:` screenshot or the icon. `pnpm cards` draws them with Chrome into `.vitepress/dist/cards/` after a build; they aren't kept in git, so they always match the pages. The tags that point to them (Open Graph, which X and most messaging apps read) are set in `transformPageData` in `.vitepress/config.ts`, and only when `PERCH_DOCS_URL` is set, since a preview needs the card's full address. Previews are cached by the apps: a changed card can take a while to show where a link was already shared.
 
 ## Checking
 
-`pnpm check` reads the built site and opens every page in Chrome, on a desktop and a phone, in light and dark: links and pictures must exist, every page needs a description, no screenshot may go unused, no page may throw an error or scroll sideways, and none may fail [axe](https://github.com/dequelabs/axe-core)'s WCAG 2.1 AA checks. It uses Chrome from `$CHROME`, or the installed Google Chrome.
+`pnpm check` reads the built site and opens every page in Chrome, on a desktop and a phone, in light and dark: links and pictures must exist, every page needs a description and share tags (and, when `PERCH_DOCS_URL` is set, its share card), no screenshot may go unused, no page may throw an error or scroll sideways, and none may fail [axe](https://github.com/dequelabs/axe-core)'s WCAG 2.1 AA checks. It uses Chrome from `$CHROME`, or the installed Google Chrome.
 
 ## Deploying
 

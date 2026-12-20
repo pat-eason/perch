@@ -17,7 +17,7 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'   # setup
 .venv/bin/python -m pytest tests/test_capture_logic.py -k name   # single test
 ./deploy/push.sh you@perch.local   # rsync to the Pi and run deploy/install.sh (re-run to update)
 ./scripts/build-docs-pdf.sh        # rebuild docs/assembly/perch-assembly.pdf from index.html (needs Chrome/Chromium)
-cd docs && pnpm install && pnpm dev   # docs site (VitePress) at http://localhost:5173; `pnpm build && pnpm check` before pushing
+cd docs && pnpm install && pnpm dev   # docs site (VitePress) at http://localhost:5173; `pnpm build && pnpm cards && pnpm check` before pushing
 .venv/bin/python docs/scripts/capture.py   # retake the docs' annotated screenshots from a fresh simulator
 git config core.hooksPath scripts/git-hooks   # once per clone: commits that change index.html rebuild and include the PDF
 ```

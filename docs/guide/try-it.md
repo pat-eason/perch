@@ -1,5 +1,6 @@
 ---
 description: Run the whole of Perch on your computer with perch sim, a drawn camera and pretend birds, before buying any hardware.
+card: /screenshots/readme-clips-dark.webp
 ---
 
 # Try it on your computer
