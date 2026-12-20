@@ -6,7 +6,7 @@
 <div class="login-sky" aria-hidden="true"></div>
 <form class="login-card" method="post" action="/login">
   <div class="login-brand">
-    <img src="/static/icon.webp?v={{ version }}" alt="" width="64" height="64">
+    <img src="/static/icon.webp?v={{ asset_version }}" alt="" width="64" height="64">
     <div>
       <h1>Welcome to Perch</h1>
       <p>Your bird feeder camera</p>
@@ -21,5 +21,5 @@
   {{ password_field('Password', 'password', 'current-password', 'required') }}
   <button class="btn btn-primary btn-block" type="submit" data-busy="Logging in…">Log in</button>
 </form>
-<script src="/static/login-sky.js?v={{ version }}" defer></script>
+<script src="/static/login-sky.js?v={{ asset_version }}" defer></script>
 {% endblock %}

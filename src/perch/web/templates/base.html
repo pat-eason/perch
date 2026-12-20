@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f2f7f5" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1412" media="(prefers-color-scheme: dark)">
-  <meta name="perch-icons" content="/static/icons.svg?v={{ version }}">
+  <meta name="perch-icons" content="/static/icons.svg?v={{ asset_version }}">
   <title>{% block title %}Perch{% endblock %} · Perch</title>
   {# Apply a chosen Light or Dark theme before the first paint, so there's no flash. System needs nothing. #}
   <script>try{var t=localStorage.getItem("perch-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
@@ -31,16 +31,16 @@
     e.viewTransition.finished.then(done, done);
   });
   </script>
-  <link rel="stylesheet" href="/static/style.css?v={{ version }}">
-  <link rel="icon" href="/static/favicon.png?v={{ version }}" type="image/png" sizes="64x64">
-  <script src="/static/app.js?v={{ version }}" defer></script>
+  <link rel="stylesheet" href="/static/style.css?v={{ asset_version }}">
+  <link rel="icon" href="/static/favicon.png?v={{ asset_version }}" type="image/png" sizes="64x64">
+  <script src="/static/app.js?v={{ asset_version }}" defer></script>
 </head>
 <body class="{% if user %}has-nav{% endif %}" data-page="{% block page_id %}{{ nav or 'page' }}{% endblock %}">
 <a class="skip" href="#main">Skip to content</a>
 <div class="progress" aria-hidden="true"></div>
 {% if user %}
 <header class="topbar">
-  <a class="brand" href="/"><img src="/static/icon.webp?v={{ version }}" alt="" width="34" height="34"> Perch</a>
+  <a class="brand" href="/"><img src="/static/icon.webp?v={{ asset_version }}" alt="" width="34" height="34"> Perch</a>
   <nav class="nav" aria-label="Main">
     <a class="nav-link" href="/" {% if nav == 'clips' %}aria-current="page"{% endif %}>{{ icon('clips') }}<span>Clips</span></a>
     <a class="nav-link" href="/activity" {% if nav == 'activity' %}aria-current="page"{% endif %}>{{ icon('activity') }}<span>Activity</span></a>

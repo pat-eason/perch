@@ -18,7 +18,6 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
-from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -28,6 +27,7 @@ from ..clips import CLIP_FILES, CONTENT_TYPES, META_FILE, Storage, count_clips, 
 from ..db import connect, db_path
 from ..network import NetworkService
 from ..settings import Settings, coerce, load_settings, save_settings
+from .assets import AssetVersion, VersionedStaticFiles
 from .auth import (
     DEFAULT_PASSWORD,
     MIN_PASSWORD_LENGTH,
@@ -154,7 +154,8 @@ def create_app(
     templates.env.filters["filesize"] = fmt_bytes
 
     app = FastAPI(title="Perch", docs_url=None, redoc_url=None, openapi_url=None)
-    app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
+    asset_version = AssetVersion(HERE / "static")  # for ?v= on asset URLs: changes when any static file does
+    app.mount("/static", VersionedStaticFiles(directory=HERE / "static", version=asset_version), name="static")
     app.state.sim = sim
     app.state.network = network
 
@@ -203,6 +204,7 @@ def create_app(
                 "settings": settings,
                 "fmt_time": fmt_time,
                 "version": __version__,
+                "asset_version": asset_version(),
                 **context,
             },
             status_code=status,
@@ -238,7 +240,14 @@ def create_app(
         return templates.TemplateResponse(
             request,
             "error.html",
-            {"user": None, "sim": None, "status": exc.status_code, "detail": exc.detail, "version": __version__},
+            {
+                "user": None,
+                "sim": None,
+                "status": exc.status_code,
+                "detail": exc.detail,
+                "version": __version__,
+                "asset_version": asset_version(),
+            },
             status_code=exc.status_code,
         )
 

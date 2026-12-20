@@ -1,7 +1,7 @@
 {# Small pieces shared by the pages. #}
 
 {% macro icon(name, cls='') -%}
-<svg class="icon{{ ' ' ~ cls if cls }}" aria-hidden="true" focusable="false"><use href="/static/icons.svg?v={{ version }}#{{ name }}"></use></svg>
+<svg class="icon{{ ' ' ~ cls if cls }}" aria-hidden="true" focusable="false"><use href="/static/icons.svg?v={{ asset_version }}#{{ name }}"></use></svg>
 {%- endmacro %}
 
 {% macro alert(text, kind='error') -%}
